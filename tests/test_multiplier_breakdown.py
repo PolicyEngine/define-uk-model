@@ -70,9 +70,9 @@ def test_the_alpha_pp_step_is_additive_and_overstates_the_run():
     assert run == [15.7, 17.1]
     over = {k: sorted(round(100 * (v[nominal] / r - 1)) for r in run)
             for k, v in alone["ours_2027_2031"].items()}
-    assert over == {"alpha_PP": [57, 71], "alpha_PP+starting_markup": [4, 13]}
+    assert over == {"alpha_PP": [57, 71], "alpha_PP+starting_markup": [5, 14]}
     text = (ROOT / "REIMPLEMENTATION.md").read_text()
-    assert "57% to 71%" in text and "4% to 13%" in text
+    assert "57% to 71%" in text and "5% to 14%" in text
     assert "is not established" in text and "largest part" not in text
 
 

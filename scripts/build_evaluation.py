@@ -181,8 +181,8 @@ def build() -> dict:
         f"Largest absolute gap in emissions over {clean['quarters']} (in "
         f"{e['worst_quarter']}), fitted world demand; "
         f"{e['cumulative_gap_2027_2040']:+} summed over 2027-2040. With the "
-        f"printed factor it is {printed['EMIS']['max_abs_gap']}: the "
-        f"fitted factor does not bring every series closer. {reads}{INTERNAL}"))
+        f"printed factor it is {printed['EMIS']['max_abs_gap']}. "
+        f"{reads}{INTERNAL}"))
     checks.append(_check(
         "world_demand_factor", factor["fitted"], "quarterly growth factor",
         _no_benchmark(None),

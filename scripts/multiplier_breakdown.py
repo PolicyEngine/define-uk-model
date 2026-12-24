@@ -57,9 +57,10 @@ STEPS = {
         "reads_run_outcomes": False},
     "subsidy": {
         "what": "Policy solve takes the power sector subsidy SUBS_PS from the "
-                "policy file, where public investment replaces it. Read from "
-                "the run: the column is an outcome of the run under the "
-                "policy's settings, not a lever we can set.",
+                "policy file, where public investment replaces it. In this "
+                "file the subsidy is zero in every quarter, so the step "
+                "removes it. In other policy files the same column is an "
+                "outcome of the run.",
         "reads_run_outcomes": True},
     "investment_split": {
         "what": "Both solves read the run's own non-fossil share of power "

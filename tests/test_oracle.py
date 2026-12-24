@@ -844,31 +844,23 @@ def _baseline_gap(variable, reference=None):
 
 
 @requires_cached_run
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="milestone 2, nominal half (issue #17): the whole-model solve is "
-    "within 0.297% of the oracle on nominal GDP (worst in 2040Q4), not "
-    "within the 2e-3 printing tolerance. It was within 0.178% while world "
-    "prices compounded the printed 4-figure growth rate")
 def test_baseline_gdp_path_matches_oracle():
     """The nominal half of the milestone-2 gate: ``solve_path`` over
     2023Q1-2040Q4 on the S1 baseline, empirical forms, Baseline-run
-    alpha_PP, nominal GDP within TOL. It passed at 0.178% while world
-    prices compounded the printed 4-figure growth rate. At full precision,
-    adopted for its derivation, it is 0.297%, so that pass rested on the
-    rounding. With the printed world-demand factor 1.007 the gap is 3.31%.
-    Issue #17 asks for real GDP as well, so milestone 2 is not met: see the
-    next test."""
+    alpha_PP, nominal GDP within TOL. An internal check, not a held-out pass:
+    the forms come from the run it is compared with.
+
+    0.195% against 0.2%, so the margin is thin. It holds only with the
+    world-demand factor fitted to the run (with the printed 1.007 the gap is
+    3.40%). It was a strict expected failure at 0.297% until the run's
+    generation costs went in (2026-12-24)."""
     assert _baseline_gap("GDP") < TOL
 
 
 @requires_cached_run
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="milestone 2, real half (issue #17, item 4): the whole-model "
-    "solve is within 0.562% of the oracle on real GDP (worst in 2039Q2), not "
-    "within the 2e-3 printing tolerance")
 def test_baseline_real_gdp_path_matches_oracle():
+    """The real half (issue #17, item 4): 0.068%, 0.562% before the run's
+    generation costs. With the printed world-demand factor, 1.32%."""
     assert _baseline_gap("GDP_R") < TOL
 
 

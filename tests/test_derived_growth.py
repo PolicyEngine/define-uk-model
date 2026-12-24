@@ -87,13 +87,14 @@ def test_the_one_measurement_is_reported_as_it_came_out():
     in moved the nominal GDP gap from 1.232% to 1.260% (real GDP 1.402%
     both times), with Eq. (49) as printed: slightly worse, so it does
     not explain the residual. Nothing else was tried. The default solve has
-    used it since, for its derivation and not for this result."""
+    used it since, for its derivation and not for this result. The committed
+    file re-solves both with every later form: 1.218% and 1.248%."""
     assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
     solves = json.loads(
         (ROOT / "validation" / "cleanroom_results.json").read_text())["solves"]
     before = solves["printed_markup"]["GDP"]["max_abs_gap"]
     after = solves["printed_markup_fitted_prices"]["GDP"]["max_abs_gap"]
-    assert (before, after) == (0.01232, 0.0126)
+    assert (before, after) == (0.01218, 0.01248)
 
 
 @requires_cached_run

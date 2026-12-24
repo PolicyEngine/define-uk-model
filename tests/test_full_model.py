@@ -223,7 +223,10 @@ def test_whole_model_baseline_is_within_1_3_percent_on_gdp(solved, base):
     in every quarter, real GDP 0.559%, household consumption 0.39%, the
     price level 0.55%, investment 0.45%; emissions 8.9% high in 2040Q4 and
     3.6% summed over 2027-2040. With world price growth at full precision
-    (same day): 0.297%, 0.562%, 0.25%, 0.82%, 0.20%, 8.7% and 3.5%. The rest of this note is the state before.
+    (same day): 0.297%, 0.562%, 0.25%, 0.82%, 0.20%, 8.7% and 3.5%.
+    With the run's generation costs and fossil depreciation (same day):
+    0.195%, 0.068%, 0.17%, 0.17%, 0.08%, and emissions 0.26% LOW in 2040Q4
+    and 0.25% low summed over 2027-2040. The rest of this note is the state before.
 
     Empirical forms (then 39, and the two profit rates): nominal GDP within
     1.23% of the oracle in every quarter (worst in 2025Q1, 0.1% high in
@@ -244,20 +247,24 @@ def test_whole_model_baseline_is_within_1_3_percent_on_gdp(solved, base):
     printed still ends 48% low on GDP.
     """
     p = solved["empirical"]
-    assert _gap(p, base, "GDP") == pytest.approx(0.0030, abs=0.0006)
-    assert p[-1]["GDP"] / base[-1]["GDP"] - 1 == pytest.approx(0.0030, abs=0.0004)
+    assert _gap(p, base, "GDP") == pytest.approx(0.00195, abs=0.0006)
+    assert p[-1]["GDP"] / base[-1]["GDP"] - 1 == pytest.approx(0.00173, abs=0.0004)
     assert _gap(p, base, "GDP_R") < 0.015
     assert _gap(p, base, "CONS_HH") < 0.02
     assert _gap(p, base, "P") < 0.018
     assert _gap(p, base, "GCF") < 0.016
-    assert p[-1]["EMIS"] / base[-1]["EMIS"] - 1 == pytest.approx(0.092, abs=0.01)
-    assert _cum_emissions_gap(p, base) == pytest.approx(0.036, abs=0.005)
+    assert p[-1]["EMIS"] / base[-1]["EMIS"] - 1 == pytest.approx(-0.0026, abs=0.01)
+    assert _cum_emissions_gap(p, base) == pytest.approx(-0.0025, abs=0.005)
     assert _gap(solved["manual"], base, "GDP") == pytest.approx(0.48, abs=0.01)
 
 
 @requires_cached_run
-def test_emissions_gap_is_in_the_fossil_generation_residual(solved, base):
-    """Where the remaining 9.2% sits in 2040Q4 (measured 2026-11-27).
+def test_the_fossil_generation_residual_is_closed(solved, base):
+    """Since the run's generation costs (2026-12-24) fossil generation ends
+    where the run's does: 2.32 in 2040Q4, electricity emissions 0.70, the
+    investment split at 1.00. What follows is the state before.
+
+    Where the remaining 9.2% sat in 2040Q4 (measured 2026-11-27).
     Electricity emissions are 1.87 against the oracle's 0.70: fossil
     generation is the residual E_ELEC - E_ELECNFF (Eq. (7)), 6.2 against
     2.3, because non-fossil capital ends 9% low (the split prop_NFF is
@@ -266,12 +273,12 @@ def test_emissions_gap_is_in_the_fossil_generation_residual(solved, base):
     power-sector forms, non-fossil capital ended 75% low and electricity
     emissions were 31.4."""
     p, b = solved["empirical"][-1], base[-1]
-    assert p["EMIS_ELEC"] == pytest.approx(1.87, abs=0.15) and b["EMIS_ELEC"] < 0.7
-    assert p["E_ELECFF"] == pytest.approx(6.2, abs=0.4)
-    assert p["K_PSNFFR"] / b["K_PSNFFR"] - 1 == pytest.approx(-0.088, abs=0.01)
-    assert p["prop_NFF"] == pytest.approx(0.80, abs=0.02) and b["prop_NFF"] > 0.999
-    assert p["EMIS_NELEC"] / b["EMIS_NELEC"] - 1 == pytest.approx(0.074, abs=0.01)
-    assert p["K_PG"] / b["K_PG"] - 1 == pytest.approx(-0.065, abs=0.01)
+    assert p["EMIS_ELEC"] == pytest.approx(0.70, abs=0.15) and b["EMIS_ELEC"] < 0.7
+    assert p["E_ELECFF"] == pytest.approx(2.32, abs=0.4)
+    assert p["K_PSNFFR"] / b["K_PSNFFR"] - 1 == pytest.approx(-0.005, abs=0.01)
+    assert p["prop_NFF"] == pytest.approx(1.00, abs=0.02) and b["prop_NFF"] > 0.999
+    assert p["EMIS_NELEC"] / b["EMIS_NELEC"] - 1 == pytest.approx(-0.003, abs=0.01)
+    assert p["K_PG"] / b["K_PG"] - 1 == pytest.approx(0.003, abs=0.01)
     assert p["CF_NFF"] == pytest.approx(b["CF_NFF"], rel=2e-3)  # the 0.6 floor
 
 
@@ -366,13 +373,15 @@ def test_gpi_whole_model_response_and_sfc(gpi_cum):
     With the lagged mark-up, and fuel prices and government investment that
     follow our own price level (2026-12-24): real GDP +366.8, consumption
     +116.5 and nominal GDP -7.2, that is -0.08 per pound (+366.1,
-    +116.6 and -7.1 with world price growth at full precision). The sign of the
-    nominal response is therefore wrong; the next test keeps it visible.
+    +116.6 and -7.1 with world price growth at full precision). With the
+    run's generation costs: real GDP +293.8, consumption +86.8 and nominal
+    GDP +20.2, 0.22 per pound. Half the shock still gives a fall (-13.2), so
+    the sign is not settled; the next test keeps that visible.
 
     That shock is partial: it moves SPEND_GVTPS as the cached GPI file does
     but leaves SUBS_PS at the Baseline's. With both columns from the GPI file
-    (and alpha_PP the same on both sides) it is +87.2 nominal and +422.1
-    real, 0.96 and 4.63 per pound
+    (and alpha_PP the same on both sides) it is +124.5 nominal and +357.1
+    real, 1.36 and 3.91 per pound
     (test_gpi_response_with_both_columns_of_the_gpi_file).
 
     The response is no longer linear or symmetric (the two strict xfails
@@ -381,10 +390,10 @@ def test_gpi_whole_model_response_and_sfc(gpi_cum):
     asserted for the negative shocks: they drive government non-fossil
     capital negative (to -64), which is not an economy."""
     s = {k: gpi_cum["empirical", k] for k in (-1.0, -0.5, 0.5, 1.0)}
-    assert s[1.0]["GDP"] == pytest.approx(-7.1, abs=1.0)
-    assert s[1.0]["GDP_R"] == pytest.approx(366.1, abs=3.0)
-    assert s[1.0]["CONS_HH"] == pytest.approx(116.6, abs=1.5)
-    for v, half in (("GDP", 1.358), ("GDP_R", 0.494), ("CONS_HH", 0.444)):
+    assert s[1.0]["GDP"] == pytest.approx(20.2, abs=1.0)
+    assert s[1.0]["GDP_R"] == pytest.approx(293.8, abs=3.0)
+    assert s[1.0]["CONS_HH"] == pytest.approx(86.8, abs=1.5)
+    for v, half in (("GDP", -0.654), ("GDP_R", 0.652), ("CONS_HH", 0.609)):
         assert s[0.5][v] / s[1.0][v] == pytest.approx(half, abs=0.01), v
     assert s[1.0]["LEND_GVT"] < 0  # the government borrows for it
     assert all(c["sfc"] < 1e-8 for c in s.values())
@@ -402,8 +411,8 @@ def test_gpi_response_with_both_columns_of_the_gpi_file(base, gpi, solved):
                 for g, b in zip(gpi[144:], base[144:]))
     b = solved["empirical"]
     cum = {v: sum(p[t][v] - b[t][v] for t in _SIM) for v in ("GDP", "GDP_R")}
-    assert cum["GDP"] / spend == pytest.approx(0.96, abs=0.01)
-    assert cum["GDP_R"] / spend == pytest.approx(4.63, abs=0.01)
+    assert cum["GDP"] / spend == pytest.approx(1.364, abs=0.01)
+    assert cum["GDP_R"] / spend == pytest.approx(3.914, abs=0.01)
 
 
 @requires_cached_run
@@ -411,8 +420,9 @@ def test_gpi_response_with_both_columns_of_the_gpi_file(base, gpi, solved):
     pytest.param("GDP", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
         reason="since the mark-up is lagged as in the run (2026-12-24), "
-        "cumulative nominal GDP falls under green public investment: -7.1 "
-        "for the full shock, -9.7 for half; the run's rises by 205.1")),
+        "cumulative nominal GDP falls under half the green public "
+        "investment, by 13.2. Since the run's generation costs (same day) "
+        "the full shock raises it, by 20.2; the run's rises by 205.1")),
     "GDP_R", "CONS_HH"])
 def test_gpi_whole_model_response_is_positive(gpi_cum, v):
     assert gpi_cum["empirical", 1.0][v] > 0 and gpi_cum["empirical", 0.5][v] > 0
@@ -421,15 +431,14 @@ def test_gpi_whole_model_response_is_positive(gpi_cum, v):
 _NOT_LINEAR = (
     "linearity held until 2026-11-27. Most of the loss is the ceiling on "
     "non-fossil generation, which the full shock reaches since government "
-    "capital entered the Eq. (6) cap: full over twice half is 0.37 for "
-    "nominal GDP (2.43 before the lagged mark-up), 0.98 with Eq. (6) as printed. The other power-sector forms of that day "
-    "leave 2-4% (GDP 0.983, consumption 1.036), so 1% fails either way")
+    "capital entered the Eq. (6) cap: full over twice half is -0.76 for "
+    "nominal GDP (0.37 before the run's generation costs of 2026-12-24, 2.43 "
+    "before the lagged mark-up) and 0.82 for consumption (1.13)")
 _NOT_SYMMETRIC = (
     "symmetry held until 2026-11-27. The negative shock drives government "
     "non-fossil capital to -64, a state that is not an economy, and that "
     "capital now enters the Eq. (6) cap and the profit rate of Eq. (99). "
-    "With Eq. (6) as printed GDP is symmetric (1.02) and consumption still "
-    "is not (0.760)")
+    "Minus over plus is 2.58 for nominal GDP and 0.79 for consumption")
 
 
 @requires_cached_run
@@ -449,8 +458,15 @@ def test_gpi_whole_model_response_is_symmetric_within_12_percent(gpi_cum, v):
 
 
 @requires_cached_run
-def test_gpi_nonlinearity_is_the_non_fossil_generation_ceiling(base, gpi):
+def test_gpi_nonlinearity_is_the_non_fossil_generation_ceiling(base, gpi, solved):
     """Why the response stopped being linear (measured 2026-12-24).
+
+    With the run's generation costs (same day) the full shock is at the
+    ceiling from 2030Q2, in exactly the run's 43 quarters. The Baseline now
+    reaches it too, in the last nine, again exactly the run's, and half the
+    shock from 2034Q2. So the reference path itself bends, and with Eq. (6)
+    as printed the response is no longer linear either: half gives 0.497 of
+    nominal GDP but 0.355 of consumption. The rest is the state before.
 
     Eq. (6) is a minimum: non-fossil generation is capacity until it meets
     sigma_ELEC = 97.5% of demand. Since 2026-11-27 the capacity counts
@@ -472,8 +488,9 @@ def test_gpi_nonlinearity_is_the_non_fossil_generation_ceiling(base, gpi):
                 == pytest.approx(PARAMETERS["sigma_ELEC"], abs=5e-4)]
 
     full = _solve(base, "empirical", gpi=gpi, k=1.0)
-    assert ceiling(full) == list(range(174, 215))
-    assert ceiling(_solve(base, "empirical", gpi=gpi, k=0.5)) == []
+    assert ceiling(full) == list(range(173, 216))
+    assert ceiling(solved["empirical"]) == ceiling(base) == list(range(207, 216))
+    assert ceiling(_solve(base, "empirical", gpi=gpi, k=0.5)) == list(range(189, 216))
     assert ceiling(gpi) == list(range(173, 216))
 
     reg = build_registry("empirical")
@@ -484,7 +501,7 @@ def test_gpi_nonlinearity_is_the_non_fossil_generation_ceiling(base, gpi):
                           overrides=_overrides(base, gpi=gpi, k=k))
     zero, half, one = printed(0.0), printed(0.5), printed(1.0)
     assert ceiling(one) == []
-    for v, share in (("GDP", 0.509), ("CONS_HH", 0.483)):
+    for v, share in (("GDP", 0.497), ("CONS_HH", 0.355)):
         cum = [sum(p[t][v] - zero[t][v] for t in _SIM) for p in (half, one)]
         assert cum[0] / cum[1] == pytest.approx(share, abs=0.005), v
 
@@ -493,8 +510,8 @@ def test_gpi_nonlinearity_is_the_non_fossil_generation_ceiling(base, gpi):
 @pytest.mark.parametrize("v", [
     pytest.param("GDP", marks=pytest.mark.xfail(
         strict=True, raises=AssertionError,
-        reason="3.1% for nominal GDP with the lagged mark-up (2026-12-24), "
-        "on a change of only 0.4")),
+        reason="2.4% for nominal GDP (3.1% before the run's generation costs "
+        "of 2026-12-24), on a change of only 0.4")),
     "GDP_R", "CONS_HH"])
 def test_small_gpi_shocks_are_symmetric_within_2_percent(base, gpi, solved, v):
     """Shocks of +/-1%: no kink at the baseline itself."""
@@ -511,10 +528,10 @@ def test_gpi_power_sector_response_follows_the_oracle(base, gpi, solved):
     responds alike: fossil generation, the electricity price and emissions
     are within 30% of the cached delta in 2028Q1, 2030Q1 and 2033Q3
     (emissions: -4.38 / -4.27, -11.14 / -11.21, -17.11 / -15.12 a quarter).
-    By 2040Q4 they part: the cached run has no fossil generation left to
-    displace (delta +0.03), the clean-room baseline still has (-3.4), so
-    its electricity price is still 0.035 lower where the cached run's is
-    back at baseline. The cached delta also carries the alpha_PP mismatch
+    Until the run's generation costs (2026-12-24) they parted by 2040Q4:
+    our Baseline still had fossil generation to displace (-3.4) and our
+    electricity price was still 0.035 lower. Now both are back at their
+    Baseline, as in the run. The cached delta also carries the alpha_PP mismatch
     (#20) and the rest of the GPI + Green Bonds policy."""
     b = solved["empirical"]
     p = _solve(base, "empirical", gpi=gpi, k=1.0)
@@ -523,9 +540,9 @@ def test_gpi_power_sector_response_follows_the_oracle(base, gpi, solved):
             ours, theirs = p[t][v] - b[t][v], gpi[t][v] - base[t][v]
             assert ours < 0 and theirs < 0, (t, v)
             assert ours / theirs == pytest.approx(1.0, abs=0.3), (t, v)
-    assert p[-1]["E_ELECFF"] - b[-1]["E_ELECFF"] < -3.0
+    assert p[-1]["E_ELECFF"] - b[-1]["E_ELECFF"] == pytest.approx(0.022, abs=0.005)
     assert abs(gpi[-1]["E_ELECFF"] - base[-1]["E_ELECFF"]) < 0.1
-    assert p[-1]["P_ELEC"] - b[-1]["P_ELEC"] == pytest.approx(-0.035, abs=0.005)
+    assert p[-1]["P_ELEC"] - b[-1]["P_ELEC"] == pytest.approx(-0.001, abs=0.005)
     assert abs(gpi[-1]["P_ELEC"] - base[-1]["P_ELEC"]) < 0.001
 
 
@@ -536,6 +553,7 @@ def test_gpi_moves_the_policy_rate_through_endogenous_inflation(base, gpi, solve
     INF_A = (P_P / P_P(-1))^4 - 1 (returns.MANUAL_GAPS) it follows the
     solved price level, and r_BOE responds: +0.055pp / -0.222pp at the
     extremes against the oracle's +0.076pp / -0.194pp (2026-12-24;
+    +0.054 / -0.230 with the run's generation costs, further off;
     +0.051 / -0.204 before the lagged mark-up; +0.080
     / -0.014 before the power-sector forms, when the electricity price
     barely moved)."""
@@ -547,7 +565,7 @@ def test_gpi_moves_the_policy_rate_through_endogenous_inflation(base, gpi, solve
     oracle = [g["r_BOE"] - r["r_BOE"] for g, r in zip(gpi[144:], base[144:])]
     assert max(map(abs, dr)) > 1e-4  # 0.0 exactly before the fix
     assert max(dr) == pytest.approx(0.00055, abs=2e-5)
-    assert min(dr) == pytest.approx(-0.00226, abs=2e-5)
+    assert min(dr) == pytest.approx(-0.00230, abs=2e-5)
     # The oracle's delta also carries the alpha_PP mismatch (#20) and the
     # rest of the GPI + Green Bonds policy, so the two need not be equal.
     # Ours was the smaller of the two until 2026-11-27 (next test).
@@ -557,7 +575,7 @@ def test_gpi_moves_the_policy_rate_through_endogenous_inflation(base, gpi, solve
 
 @requires_cached_run
 @pytest.mark.xfail(strict=True, raises=AssertionError, reason="the clean-room "
-                   "policy rate falls by up to 0.222pp under GPI against the "
+                   "policy rate falls by up to 0.230pp under GPI against the "
                    "cached run's 0.194pp: since 2026-11-27 the electricity "
                    "price falls with fossil generation (Eq. (6)), and the "
                    "clean-room price level falls further than the run's")
@@ -581,26 +599,28 @@ def test_solved_state_carries_its_own_closures(solved, base):
             assert s["ITAX_PSFF"] + s["ITAX_PSNFF"] == pytest.approx(s["ITAX_PS"], rel=1e-9)
     assert abs(solved["manual"][-1]["GOS_P"] - base[-1]["GOS_P"]) > 100
     # The empirical solve was over 100 below the oracle until 2026-11-24
-    # and is 0.68 below now, because the baseline is closer. The identity
+    # and is 0.40 above now, because the baseline is closer. The identity
     # above, in every quarter, is what shows it is the solve's own value.
     assert solved["empirical"][-1]["GOS_P"] - base[-1]["GOS_P"] == pytest.approx(
-        -0.68, abs=0.05)
+        0.40, abs=0.05)
 
 
 @requires_cached_run
 @pytest.mark.xfail(strict=True, reason="clean-room cumulative nominal GDP "
-                   "per pound of GPI is -0.08 against the oracle's 2.25 "
-                   "(0.96 with the subsidy removed as in the GPI file) "
-                   "(0.13 before the lagged mark-up of 2026-12-24, 1.84 before the power-sector forms of 2026-11-27, "
+                   "per pound of GPI is 0.22 against the oracle's 2.25 "
+                   "(1.36 with the subsidy removed as in the GPI file) "
+                   "(-0.08 before the run's generation costs of 2026-12-24, "
+                   "the same day; "
+                   "0.13 before the lagged mark-up, 1.84 before the power-sector forms of 2026-11-27, "
                    "1.52 before those of 2026-11-24): the clean-room price "
-                   "level falls four times as far by 2040, so the nominal "
+                   "level falls 2.5 times as far by 2040, so the nominal "
                    "ratio is not reproduced")
 def test_gpi_cumulative_multiplier_matches_the_oracle(gpi_cum, base, gpi):
     # The oracle's 2.25 is the policy-window headline (2027Q1-2040Q4). The
     # clean-room shock is the GPI spending path on the clean-room's own
     # baseline, so it has no delta before 2027 and no alpha_PP change: the
     # policy window is the like-for-like one (the target was the
-    # full-simulation 2.30 +/- 10% until 2026-11-18; -0.08 misses both). The
+    # full-simulation 2.30 +/- 10% until 2026-11-18; 0.22 misses both). The
     # band is 8% so that its lower edge stays at 2.07: the re-pin moves the
     # target, it does not make the gate easier to pass.
     d_sp = sum(g["SPEND_GVTPS"] - b["SPEND_GVTPS"] for g, b in zip(gpi[144:], base[144:]))
