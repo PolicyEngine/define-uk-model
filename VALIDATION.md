@@ -51,7 +51,7 @@ the cached run; useful, but not a comparison with anything published).
 | GPI multiplier 2.25 (headline), 1.75 (secondary), from the policy start (2027Q1) to 2040; 2.30 and 1.78 over the full simulation from 2023 | Own computation, pinned ±0.01; back-loaded (0.47 after one year, below 1 through 2032), so below published short-horizon estimates; 2.25 is the top of the 2.08–2.25 range once the α_PP mismatch is allowed for; caveats travel with it | `define_uk.validation.gpi_multiplier`, `tests/test_validation.py` |
 | Baseline levels vs ONS/DESNZ/OBR outturns | DIVERGENCE by design: why the adapter serves deltas only | [`validation/baseline_vs_external.csv`](validation/baseline_vs_external.csv) |
 | Clean-room model, milestone 1 (accounting matrices) | INTERNAL CHECK: every identity holds on the manual's own Table 6 values to printed precision | `tests/test_accounting.py` |
-| Clean-room model, milestone 2 (baseline GDP path) | Not passed: within 1.23% of the oracle on GDP with the forms found from the cached outputs (44% low before 2026-11-24, 3.7% before 2026-11-27), against a 1% gate; emissions 9.2% high in 2040Q4 (85% before 2026-11-27; issue #17) | `tests/test_full_model.py` (strict xfail; `test_whole_model_baseline_is_within_4_percent_on_gdp`) |
+| Clean-room model, milestone 2 (baseline GDP path) | Not passed: within 1.23% of the oracle on GDP with the forms found from the cached outputs (44% low before 2026-11-24, 3.7% before 2026-11-27), against a 1% gate; emissions 9.2% high in 2040Q4 (85% before 2026-11-27; issue #17) | `tests/test_full_model.py` (strict xfail; `test_whole_model_baseline_is_within_1_3_percent_on_gdp`) |
 
 ## Upstream queries
 
@@ -125,6 +125,15 @@ observations, gap arithmetic, and headline divergences; the scenario
 registry matches; and README/VALIDATION.md/LICENSE-STATUS.md still name
 the pinned commit. The full oracle comparison runs wherever a cached
 pinned run exists (developer machines) and gates the identical numbers.
+
+**Evaluation file.** `validation/evaluation.json` lists every check this
+model has in the suite's evaluation tab: value, benchmark, evidence and what
+the row does not show. `scripts/build_evaluation.py` writes it from the
+committed files here, and CI fails if it is stale (`--check`). The
+clean-room figures in it come from `validation/cleanroom_results.json`,
+which `scripts/measure_cleanroom.py` writes from a solve against the local
+cached run. The emissions benchmark at 2025, 2030 and 2040 is the DEFINE
+authors' own Table 4, not an independent projection.
 
 **Changing any reference number** requires editing
 `validation/reference_outputs.json` deliberately, with a run-record entry

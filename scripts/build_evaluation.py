@@ -1,0 +1,214 @@
+"""Build validation/evaluation.json, this model's entry in the evaluation tab.
+
+    python scripts/build_evaluation.py            # rewrite the file
+    python scripts/build_evaluation.py --check    # fail if it is stale (CI)
+
+Reads committed files only, so it runs without the cached run. Every value
+is copied from one of them:
+
+* validation/table4_scorecard.csv     the cached run against manual Table 4
+* validation/published_targets.json   the manual's printed values
+* validation/baseline_vs_external.csv the cached run against outturns
+* validation/cleanroom_results.json   the clean-room solve (measure_cleanroom.py)
+
+Check ids and roles are fixed by the evaluation registry in
+PolicyEngine/macro (evaluation/registry.json). ROLES is a copy: a mismatch
+fails the build there. Verdicts are worked out there, not here.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+VALIDATION = ROOT / "validation"
+OUT = VALIDATION / "evaluation.json"
+
+ROLES = {
+    "baseline_gdp_growth_2025": "regression_pin",
+    "baseline_emissions_near": "held_out",
+    "baseline_emissions_mid": "held_out",
+    "baseline_emissions_far": "held_out",
+    "cleanroom_gdp_gap_fitted": "internal_check",
+    "cleanroom_gdp_gap_unfitted": "internal_check",
+    "cleanroom_emissions_gap": "internal_check",
+    "world_demand_factor": "calibration_target",
+    "exogenous_inputs": "by_construction",
+}
+HORIZONS = {"near": 2025, "mid": 2030, "far": 2040}
+EXOGENOUS = ("population_16plus_m", "labour_force_m", "emission_price_gbp_t")
+
+MANUAL = ("George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, "
+          "April 2026")
+MANUAL_URL = "https://define-model.org/wp-content/uploads/2026/04/define_uk_1.1.pdf"
+OPENED = "2026-12-24"  # the day the PDF was last opened and the quotes read
+
+ALPHA_PP = (
+    "Published policy-minus-baseline deltas from this run carry the alpha_PP "
+    "confound of issue #20: the Baseline files use 0.2748 and the policy "
+    "files 0.2762, so each delta mixes the policy with that change.")
+INTERNAL = (
+    "Internal check: our reimplementation against the cached run its "
+    "equation forms were diagnosed from. It is not a held-out pass and says "
+    "nothing about the UK economy. Nothing served comes from it.")
+
+
+def _rows(name: str) -> list[dict]:
+    with (VALIDATION / name).open(newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _json(name: str) -> dict:
+    return json.loads((VALIDATION / name).read_text())
+
+
+def _manual(value, locator, quote) -> dict:
+    return {"kind": "point", "value": value, "low": None, "high": None,
+            "source": MANUAL, "locator": locator, "url": MANUAL_URL,
+            "quote": quote, "opened": OPENED, "approx": False}
+
+
+def _no_benchmark(source: str) -> dict:
+    return {"kind": "none", "value": None, "low": None, "high": None,
+            "source": source, "locator": None, "url": None, "quote": None,
+            "opened": None, "approx": False}
+
+
+def _check(id_, value, unit, benchmark, path, test, note) -> dict:
+    return {"id": id_, "role": ROLES[id_], "value": value, "unit": unit,
+            "interval": None, "benchmark": benchmark,
+            "evidence": {"path": path, "test": test}, "note": note}
+
+
+def build() -> dict:
+    cells = {(r["variable"], r["statistic"]): r
+             for r in _rows("table4_scorecard.csv")}
+    outturns = {r["quantity"]: r for r in _rows("baseline_vs_external.csv")}
+    targets = {(t["variable"], t["year"]): t["value"]
+               for t in _json("published_targets.json")["targets"]
+               if t["source"] == "manual v1.1"}
+    clean = _json("cleanroom_results.json")
+    fitted = clean["solves"]["fitted_world_demand"]
+    printed = clean["solves"]["printed_world_demand"]
+    factor = clean["world_demand_factor"]
+    scorecard, results = ("validation/table4_scorecard.csv",
+                          "validation/cleanroom_results.json")
+
+    def published(variable, name, year):
+        value = float(cells[variable, str(year)]["published"])
+        if value != targets[name, year]:
+            raise ValueError(f"{name} {year}: table4_scorecard.csv prints "
+                             f"{value}, published_targets.json {targets[name, year]}")
+        return value
+
+    checks = []
+    growth = cells["real_gdp_growth_pct", "2025"]
+    ons = outturns["real_gdp_growth_2025"]
+    checks.append(_check(
+        "baseline_gdp_growth_2025", float(growth["run"]), "% a year",
+        _manual(published("real_gdp_growth_pct", "Real GDP growth", 2025),
+                "Table 4, p. 50, 2025 column",
+                "Real GDP growth (%) 4.96 2.35 2.01 2.35 0.71"),
+        scorecard, "tests/test_replication_baseline.py",
+        f"Regression pin, not a pass. The +/-{growth['tolerance_abs']}pp band "
+        f"was set at this cell's own miss ({growth['gap']}pp), so it matches "
+        "by construction. The value is the cached upstream run and the "
+        "benchmark is its authors' own table, both growth of the annual mean "
+        f"of real GDP. The outturn was {ons['external']}% (ONS): this is not "
+        f"a forecast. {ALPHA_PP}"))
+
+    for horizon, year in HORIZONS.items():
+        cell = cells["emissions_mtco2e_yr", str(year)]
+        actual = outturns["emissions_2024"]
+        checks.append(_check(
+            f"baseline_emissions_{horizon}", float(cell["run"]), "MtCO2e a year",
+            _manual(published("emissions_mtco2e_yr", "Total emissions", year),
+                    f"Table 4, p. 50, {year} column",
+                    "Total emissions (MT CO2e/year) 407.32 381.76 324.37 "
+                    "367.10 25.46"),
+            scorecard, "tests/test_replication_baseline.py",
+            f"Horizon: {year}. The benchmark is external to this repository "
+            "but not to the model: it is the DEFINE authors' own published "
+            "baseline, so this tests whether the cached run reproduces their "
+            "table, not whether the projection is right. Units match: four "
+            "times the annual mean of quarterly emissions against a table "
+            "that annualises quarterly values. For scale, the run has "
+            f"{actual['model']} in 2024 against {actual['external']} "
+            f"published by DESNZ. {ALPHA_PP}"))
+
+    against = _no_benchmark("Cached run of the upstream model at commit "
+                            + clean["upstream_commit"][:7])
+    test = "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
+    for id_, solve, how in (
+            ("cleanroom_gdp_gap_fitted", fitted,
+             f"World demand grows by the fitted factor {factor['fitted']}."),
+            ("cleanroom_gdp_gap_unfitted", printed,
+             "World demand grows by the manual's printed factor "
+             f"{factor['printed']}; no fitted factor.")):
+        g, r = solve["GDP"], solve["GDP_R"]
+        checks.append(_check(
+            id_, g["max_abs_gap"], "share", against, results, test,
+            f"Largest absolute gap in nominal GDP over {clean['quarters']} "
+            f"(in {g['worst_quarter']}); {g['signed_gap_2040Q4']:+} in 2040Q4. "
+            f"Real GDP: {r['max_abs_gap']}. {how} The 1% gate of issue #17 "
+            f"is {'met' if g['max_abs_gap'] < 0.01 else 'not met'}. {INTERNAL}"))
+    e = fitted["EMIS"]
+    checks.append(_check(
+        "cleanroom_emissions_gap", e["max_abs_gap"], "share", against, results,
+        test,
+        f"Largest absolute gap in emissions over {clean['quarters']} (in "
+        f"{e['worst_quarter']}), fitted world demand; "
+        f"{e['cumulative_gap_2027_2040']:+} summed over 2027-2040. With the "
+        f"printed factor it is {printed['EMIS']['max_abs_gap']}: the "
+        f"fitted factor does not bring every series closer. {INTERNAL}"))
+    checks.append(_check(
+        "world_demand_factor", factor["fitted"], "quarterly growth factor",
+        _manual(factor["printed"], "Table 5, p. 54, RoWDg; Eq. (372), p. 46",
+                "Free 1.007 Taken as a reasonable estimate"),
+        results,
+        "tests/test_oracle.py::"
+        "test_world_demand_growth_is_finer_than_the_printed_parameter",
+        "Fitted to the cached run's export-demand column (ROW_DR), so its "
+        "agreement with that column is not evidence. The benchmark is the "
+        "manual's value, printed to 4 significant figures. The unfitted GDP "
+        "gap is reported next to the fitted one."))
+
+    exo = [r for r in cells.values() if r["variable"] in EXOGENOUS]
+    # Decimal: the committed gaps are decimal text, compared exactly.
+    hits = [r for r in exo if abs(Decimal(r["gap"])) <= Decimal("0.01")]
+    checks.append(_check(
+        "exogenous_inputs", len(hits) / len(exo), "share of cells",
+        _no_benchmark(f"{MANUAL}, Table 4, p. 50"), scorecard,
+        "tests/test_table4_scorecard.py::"
+        "test_scorecard_statuses_hold_on_the_committed_numbers",
+        f"{len(hits)} of {len(exo)} Table 4 cells for population, labour "
+        "force and the emission price (three years, mean and sd) agree "
+        "within 0.01. The run takes these paths as inputs, so agreement is "
+        "true by construction and shows only that the inputs are the same."))
+
+    return {"schema": 1, "model_id": "define-uk",
+            "generator": "scripts/build_evaluation.py",
+            "data_vintage": "Cached upstream run at commit "
+                            f"{clean['upstream_commit'][:7]}; Model Manual "
+                            "v1.1 (April 2026)",
+            "checks": checks}
+
+
+def render() -> str:
+    return json.dumps(build(), indent=2, ensure_ascii=False) + "\n"
+
+
+if __name__ == "__main__":
+    text = render()
+    if "--check" in sys.argv:
+        if not OUT.exists() or OUT.read_text() != text:
+            sys.exit(f"{OUT.relative_to(ROOT)} is stale: run "
+                     "python scripts/build_evaluation.py")
+        print(f"{OUT.relative_to(ROOT)} is current")
+    else:
+        OUT.write_text(text)
+        print(f"wrote {OUT.relative_to(ROOT)}")

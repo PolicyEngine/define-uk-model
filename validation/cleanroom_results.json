@@ -1,0 +1,62 @@
+{
+  "generator": "scripts/measure_cleanroom.py",
+  "what": "Clean-room whole-model baseline (empirical forms, nothing endogenous held) against the cached run. Internal check only.",
+  "upstream_commit": "846081a580a6033159d5c421632ad8f0b30d0ded",
+  "file": "gvt_investment/Variables_Baseline.csv",
+  "quarters": "2023Q1-2040Q4",
+  "gap": "solved / cached - 1, a share",
+  "variables": {
+    "GDP": "nominal GDP",
+    "GDP_R": "real GDP",
+    "EMIS": "total emissions"
+  },
+  "alpha_PP": 0.2748,
+  "world_demand_factor": {
+    "fitted": 1.00742,
+    "printed": 1.007
+  },
+  "solves": {
+    "fitted_world_demand": {
+      "GDP": {
+        "max_abs_gap": 0.01232,
+        "worst_quarter": "2025Q1",
+        "signed_gap_worst_quarter": 0.01232,
+        "signed_gap_2040Q4": 0.00117
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.01402,
+        "worst_quarter": "2023Q1",
+        "signed_gap_worst_quarter": 0.01402,
+        "signed_gap_2040Q4": -0.00277
+      },
+      "EMIS": {
+        "max_abs_gap": 0.09233,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": 0.09233,
+        "signed_gap_2040Q4": 0.09233,
+        "cumulative_gap_2027_2040": 0.04237
+      }
+    },
+    "printed_world_demand": {
+      "GDP": {
+        "max_abs_gap": 0.03437,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": -0.03437,
+        "signed_gap_2040Q4": -0.03437
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.0153,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": -0.0153,
+        "signed_gap_2040Q4": -0.0153
+      },
+      "EMIS": {
+        "max_abs_gap": 0.07427,
+        "worst_quarter": "2040Q1",
+        "signed_gap_worst_quarter": 0.07427,
+        "signed_gap_2040Q4": 0.07354,
+        "cumulative_gap_2027_2040": 0.03424
+      }
+    }
+  }
+}
