@@ -118,7 +118,8 @@ def test_the_starting_mark_up_explains_the_runs_first_quarters():
     Baseline in alpha_PP (issue #20) and in one starting value, the 2022Q4
     mark-up (0.1704 against 0.176). As the manual prints Eq. (49), that value
     is never read. Lagged, it is, and our model then has the run's policy-
-    minus-Baseline differences before any policy starts: real GDP +3.2 in
+    minus-Baseline differences in real GDP and prices before any policy
+    starts (not in nominal GDP, +5.4 summed over 2023-26 against +4.8): real GDP +3.2 in
     2023Q1 against +3.1, the price level -0.66% against -0.67%, and real GDP
     within 0.15 a quarter through 2026. With alpha_PP alone it has zero in
     2023Q1."""
@@ -138,10 +139,13 @@ def test_the_starting_mark_up_explains_the_runs_first_quarters():
     b, one, both = solve(0.2748, 0.176), solve(0.2762, 0.176), solve(0.2762, 0.1704)
     t = SIM_START
     assert abs(one[t]["GDP_R"] - b[t]["GDP_R"]) < 0.01
-    assert both[t]["GDP_R"] - b[t]["GDP_R"] == pytest.approx(3.21, abs=0.02)
+    assert both[t]["GDP_R"] - b[t]["GDP_R"] == pytest.approx(3.18, abs=0.02)
     assert gpi[t]["GDP_R"] - base[t]["GDP_R"] == pytest.approx(3.1)
     assert both[t]["P"] / b[t]["P"] - 1 == pytest.approx(-0.0066, abs=1e-4)
     assert gpi[t]["P"] / base[t]["P"] - 1 == pytest.approx(-0.0067, abs=1e-4)
     for t in range(SIM_START, 160):  # to 2026Q4, before any policy
         ours = both[t]["GDP_R"] - b[t]["GDP_R"]
         assert abs(ours - (gpi[t]["GDP_R"] - base[t]["GDP_R"])) < 0.15, t
+    before = range(SIM_START, 160)
+    assert sum(both[t]["GDP"] - b[t]["GDP"] for t in before) == pytest.approx(5.4, abs=0.1)
+    assert sum(gpi[t]["GDP"] - base[t]["GDP"] for t in before) == pytest.approx(4.8)

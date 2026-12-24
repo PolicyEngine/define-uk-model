@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from define_uk.model import derived, empirical  # noqa: E402
 from define_uk.model.calibration import PARAMETERS  # noqa: E402
 from define_uk.model.scenario import (  # noqa: E402
-    SIM_START, load_reference, quarter_label, scenario_inputs, solve_path)
+    REAL_PATHS, SIM_START, load_reference, quarter_label, scenario_inputs, solve_path)
+from define_uk.model.registry import TEST_REF, Equation  # noqa: E402
 from define_uk.model.sectors import build_registry  # noqa: E402
 from define_uk.scenarios import _TABLES, _run_root  # noqa: E402
 from define_uk.upstream import UPSTREAM_COMMIT  # noqa: E402
@@ -32,6 +33,12 @@ OUT = ROOT / "validation" / "cleanroom_results.json"
 BASELINE = "gvt_investment/Variables_Baseline.csv"
 PARAMETER_FILE = "gvt_investment/Parameters-sorted_Baseline.csv"
 POLICY_START = 160  # 2027Q1
+# Nominal columns the run computes from its own price level. The solve reads
+# only their real paths (empirical.ADDED_FORMS).
+PRICED_BY_THE_RUN = REAL_PATHS
+# What the solve still reads from the run after 2022Q4 although it differs
+# between the run's Baseline and policy files: the power subsidy.
+SUBSIDY = ("SUBS_PS", "SPEND_GVTPS")
 VARIABLES = ("GDP", "GDP_R", "EMIS")
 DIGITS = 5
 
@@ -77,8 +84,12 @@ def measure() -> dict:
     ref = scenario_inputs(load_reference(_run_root() / _TABLES / BASELINE))
     alpha = _alpha_pp()
     price = derived.world_price_growth(_run_root() / _TABLES / BASELINE)
-    # The last two keep Eq. (49) as printed: the model as it stood before
-    # the lagged mark-up, and the one measurement fixed in advance by
+    given = {name: [r[name] for r in ref] for name in PRICED_BY_THE_RUN}
+    printed_rate = {"ROW_Pg": [r["RoW_Pg"] for r in ref]}
+    # printed_world_prices is the model as it stood before the derived world
+    # price growth. The last two also keep Eq. (49) as printed and the run's
+    # own nominal columns: the model as it stood before the lagged mark-up, and the one
+    # measurement fixed in advance by
     # validation/growth_parameter_candidates.json, which was made on it.
     solves = {
         name: gaps(solve_path(registry(fitted, lagged), ref, max_iter=5000,
@@ -86,13 +97,29 @@ def measure() -> dict:
         for name, fitted, lagged, extra in (
             ("fitted_world_demand", True, True, {}),
             ("printed_world_demand", False, True, {}),
-            ("printed_markup", True, False, {}),
+            ("printed_world_prices", True, True, printed_rate),
+            ("printed_markup", True, False, {**given, **printed_rate}),
             ("printed_markup_fitted_prices", True, False,
-             {"ROW_Pg": price}))}
+             {**given, "ROW_Pg": price}))}
+    p_p = [r["P_P"] for r in ref]
+    forms = registry(True)
+    for name in SUBSIDY:  # its real path in the Baseline file times our P_P
+        forms.add(Equation(name, TEST_REF, "identity",
+                           lambda s, l, n=name: s[f"{n}_REAL"] * s["P_P"]))
+    real = {f"{n}_REAL": [r[n] / p for r, p in zip(ref, p_p)] for n in SUBSIDY}
+    with_run_prices = {
+        name: gaps(solve_path(reg, ref, max_iter=5000,
+                              overrides={"alpha_PP": alpha, **over}), ref)
+        for name, reg, over in (
+            *((k, registry(True), {k: v}) for k, v in given.items()),
+            ("all_three", registry(True), given),
+            ("none_and_the_subsidy_from_our_prices", forms, real))}
     return {
         "generator": "scripts/measure_cleanroom.py",
-        "what": "Clean-room whole-model baseline (empirical forms, nothing "
-                "endogenous held) against the cached run. Internal check only.",
+        "what": "Clean-room whole-model baseline (empirical forms, no variable "
+                "with an equation held) against the cached run. It reads the "
+                "run's power subsidy and no other outcome of the run after "
+                "2022Q4. Internal check only.",
         "upstream_commit": UPSTREAM_COMMIT,
         "file": BASELINE,
         "quarters": f"{quarter_label(SIM_START)}-{quarter_label(len(ref) - 1)}",
@@ -103,6 +130,15 @@ def measure() -> dict:
         "world_demand_factor": {"fitted": empirical.ROW_DG_IMPLIED,
                                 "printed": PARAMETERS["ROW_Dg"]},
         "solves": solves,
+        "run_price_level_read": {
+            "what": "The run computes these nominal columns as a fixed real "
+                    "path times its own producer price. The headline solve "
+                    "uses the real path and our price. Here the run's "
+                    "nominal column is read instead, one at a time and "
+                    "together: how much each one flattered the gap. The last "
+                    "entry goes the other way and also prices the Baseline's "
+                    "power subsidy with our prices.",
+            "solves": with_run_prices},
     }
 
 
