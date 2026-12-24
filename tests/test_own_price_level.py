@@ -58,11 +58,11 @@ def test_the_forms_are_the_real_path_times_our_producer_price():
 @requires_cached_run
 @pytest.mark.parametrize("name", REAL_PATHS)
 def test_the_real_path_is_the_same_in_all_30_files(name, files):
-    """Eleven different price paths, up to 25% apart by 2040, and one real
+    """Seventeen different price paths, up to 25% apart by 2040, and one real
     path. No other price fits, and neither does a one-quarter lag."""
     rows = list(files.values())
     assert len(rows) == 30
-    assert len({(r[170]["P_P"], r[215]["P_P"]) for r in rows}) == 11
+    assert len({tuple(r[t]["P_P"] for t in _SIM) for r in rows}) == 17
     column = COLUMNS[name]
     assert _disagreements(rows, column, "P_P") == 0
     assert _disagreements(rows, column, "P_P", lag=1) > 40
@@ -121,14 +121,20 @@ def test_the_columns_are_solved_with_the_producer_price_of_the_same_quarter():
     assert gap == pytest.approx(0.0030, abs=1e-4)
 
 
-def test_reading_the_runs_prices_had_not_flattered_the_gap():
-    """The committed measurement: our own price level against the run's."""
+def test_what_reading_the_runs_prices_was_worth():
+    """The committed measurement. At the headline solve, where our producer
+    price is within 0.30% of the run's, reading the run's prices was worth
+    under 0.01 points on either GDP gap. With the printed world-demand factor
+    it had flattered the emissions gap by 0.7 points (7.05% to 7.77%); the
+    7.05% was measured before the change."""
     results = json.loads((ROOT / "validation" / "cleanroom_results.json").read_text())
     ours = results["solves"]["fitted_world_demand"]
     runs = results["run_price_level_read"]["solves"]["all_three"]
     assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00178, 0.0018)
     assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00559, 0.00557)
     assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.08868, 0.08915)
+    printed = results["solves"]["printed_world_demand"]["EMIS"]["max_abs_gap"]
+    assert printed == 0.0777 and round(printed - 0.0705, 3) == 0.007
 
 
 def _reads(eq, path):

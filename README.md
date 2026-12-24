@@ -155,7 +155,9 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   milestone 2 is not met. Gas and oil prices and
   government investment follow the model's own price level, as they follow
   the upstream's in its files. The solve still reads the upstream's power
-  subsidy and the spending that pays for it. Its nominal GDP
+  subsidy and the spending that pays for it, which in the Baseline carry the
+  upstream's price level; pricing them with ours leaves the gaps at 0.179% and
+  0.559%. Its nominal GDP
   response to green public investment is -0.08 per pound for the spending
   alone and 0.96 with the subsidy also removed, as in the upstream's file,
   against 2.25, so it says nothing about the multiplier. With the manual as

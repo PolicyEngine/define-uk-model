@@ -132,7 +132,7 @@ def measure() -> dict:
                     "path times its own producer price. The headline solve "
                     "uses the real path and our price. Here the run's "
                     "nominal column is read instead, one at a time and "
-                    "together: how much each one flattered the gap. The last "
+                    "together: what each one is worth to the gap. The last "
                     "entry goes the other way and also prices the Baseline's "
                     "power subsidy with our prices.",
             "solves": with_run_prices},
