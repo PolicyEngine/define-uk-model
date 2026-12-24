@@ -10,7 +10,7 @@ import pytest
 from define_uk.model.registry import Equation
 from define_uk.model.sectors import build_registry
 from test_full_model import _SIM, _cum_emissions_gap, _overrides, _ref
-from test_oracle import requires_cached_run
+from test_oracle import _BASELINE_FILE, _load, requires_cached_run
 
 COSTS = ("COST_PSFF", "COST_PSNFF")
 
@@ -61,18 +61,24 @@ def test_the_run_splits_the_power_sector_depreciation_rate(base, gpi):
 
 
 @requires_cached_run
-def test_the_technology_cost_equations_do_not_reproduce(base, gpi):
-    """Eqs. (78) and (79) as printed miss the run's own cost columns by up
-    to 91% (fossil) and 69% (non-fossil) in the Baseline. They were listed
-    as not evaluable, because delta_KPS is not a column, so the one-step
-    comparison never tested them. In the run the two costs also add up to
-    more than total cost COST_PS, by 26.4 in 2040Q4. The run's form is not
-    known; none was searched for."""
-    eqs = {e.name: e for e in build_registry()}
-    assert _one_step(eqs["COST_PSFF"].func, "COST_PSFF", base) == pytest.approx(0.91, abs=0.01)
-    assert _one_step(eqs["COST_PSNFF"].func, "COST_PSNFF", base) == pytest.approx(0.69, abs=0.01)
-    last = base[-1]
-    assert sum(last[c] for c in COSTS) - last["COST_PS"] == pytest.approx(26.4, abs=0.1)
+def test_the_technology_cost_equations_do_not_reproduce():
+    """Eqs. (78) and (79) as printed, at the one depreciation rate the manual
+    gives, miss the run's own cost columns by up to 36% (non-fossil) and 94%
+    (fossil) in the Baseline. At the run's own fossil rate the fossil miss is
+    91%, so depreciation is not the cause. By the manual the two add up to
+    COST_PS plus depreciation; in the run they exceed that by 22.2 in 2040Q4.
+    The run's form is not known; none was searched for. Both are in
+    test_oracle.DIVERGENT."""
+    data = _load(_BASELINE_FILE)
+    eqs = {e.name: e.func for e in build_registry()}
+    assert _one_step(eqs["COST_PSNFF"], "COST_PSNFF", data) == pytest.approx(0.36, abs=0.01)
+    assert _one_step(eqs["COST_PSFF"], "COST_PSFF", data) == pytest.approx(0.94, abs=0.01)
+    own_rate = [{**r, "delta_KPS": r["delta_KPSFF"]} for r in data]
+    assert _one_step(eqs["COST_PSFF"], "COST_PSFF", own_rate) == pytest.approx(0.91, abs=0.01)
+    s, l = data[-1], data[-2]
+    depreciation = sum(s[f"delta_KPS{k}"] * l[f"K_PS{k}"] for k in ("FF", "NFF"))
+    excess = sum(s[c] for c in COSTS) - s["COST_PS"] - depreciation
+    assert excess == pytest.approx(22.2, abs=0.1)
 
 
 @requires_cached_run

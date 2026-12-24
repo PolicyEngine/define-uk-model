@@ -47,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-from define_uk.model.calibration import PARAMETERS
+from define_uk.model.calibration import INITIAL_VALUES, PARAMETERS
 from define_uk.model.empirical import ADDED_FORMS, EMPIRICAL_FORMS, RUN_PARAMETERS
 from define_uk.model.sectors import build_registry, power
 from define_uk.scenarios import POLICY_LEVERS, _TABLES, _run_root
@@ -362,10 +362,10 @@ def _registered(name):
 
 _GPI_FILE = "gvt_investment/Variables_GPI + Green Bonds.csv"
 # 2026-11-27 (issue #17, round 2). Until then these were DIVERGENT ("form
-# not known") or, for GCF_PSD, listed as not evaluable. Seven are the
+# not known") or, for GCF_PSD, listed as not evaluable. Six are the
 # manual's printed equation at the parameter values the run itself prints
-# (empirical.RUN_PARAMETERS), an eighth (ROW_DR) at the value its printed
-# path implies; six are forms. value[1] says which.
+# (empirical.RUN_PARAMETERS), CR_PS is it with slopes borrowed from the NFC
+# equation, and ROW_DR at the value its printed path implies; six are forms. value[1] says which.
 ORACLE_FORMS.update({
     "SOCB_GVT": (
         ALL_FILES,
@@ -472,18 +472,32 @@ ORACLE_FORMS["alpha_PP"] = (
 # parameter values explain them, see ORACLE_FORMS.)
 DIVERGENT: dict[str, str] = {}
 
-# Output or an input is not a column of the oracle CSVs, so the equation
-# cannot be compared one at a time (only through a full solve). COST_PSFF,
-# COST_PSNFF, K_PSFFR and K_PSNFFR are printed; only their input delta_KPS is
-# not. Compared directly, the two costs do not reproduce
-# (tests/test_residual_diagnosis.py).
-NOT_EVALUABLE = {
-    "lam", "EMP", "GDP_RFE", "LF", "P_P", "mu", "WS", "WR", "Eu_PS", "Fu_PS",
-    "COST_PSNFF", "COST_PSFF", "INTR_PS", "INTP_PS", "OTIBA_PS",
-    "OTIBL_PS", "OTRES_PS", "delta_KPS", "IBA_PS",
-    "IBL_PS", "EQA_PS", "EQL_PS", "FNWM_PS", "RES_PS", "FNW_PS", "K_PSFFR",
-    "K_PSNFFR", "ILLIQ_PS", "DSR_PS",
+# Registered 24 December 2026. Until then these were listed as not evaluable,
+# although only their input delta_KPS is missing from the CSVs, and Eq. (130)
+# makes that a constant (_load sets it to the tabulated 0.01227).
+_COST = "form not known, none searched for: worst Baseline miss "
+_RATE = "one constant rate as printed; the run depreciates fossil capital at " \
+        "its own moving rate delta_KPSFF (tests/test_residual_diagnosis.py)"
+DIVERGENT.update({
+    "COST_PSNFF": "Eq. (78): " + _COST + "36%",
+    "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
+                 "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
+    "K_PSFFR": "Eq. (127): " + _RATE,
+    "DSR_PS": "Eq. (137): " + _RATE,
+    "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
+    "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "
+           "of the simulation; cause not known",
+})
+# Also printed after all, and these reproduce.
+REPRODUCED |= {
+    "lam", "EMP", "GDP_RFE", "mu", "WS", "WR", "INTR_PS", "INTP_PS",
+    "OTIBA_PS", "OTIBL_PS", "OTRES_PS", "IBA_PS", "IBL_PS", "EQA_PS",
+    "EQL_PS", "FNWM_PS", "RES_PS", "FNW_PS", "K_PSNFFR",
 }
+
+# Output or an input is not a column of the oracle CSVs, so the equation
+# cannot be compared one at a time (only through a full solve).
+NOT_EVALUABLE = {"LF", "Eu_PS", "Fu_PS", "delta_KPS"}
 
 
 # §3.1 / §3.4 (2026-11-06, round 4). Forms not diagnosed unless stated.
@@ -554,6 +568,7 @@ def _load(rel: str) -> list[dict[str, float]]:
         if "ROW_DR" in r and "PF" in r:
             r.setdefault("ROW_D", r["ROW_DR"] * r["PF"])
         r.setdefault("t_PS", float(t))
+        r.setdefault("delta_KPS", INITIAL_VALUES["delta_KPSFF"])  # Eq. (130)
     return data
 
 
@@ -725,7 +740,8 @@ def _parameter_rows():
 
 @requires_cached_run
 def test_run_parameters_are_what_the_cached_files_print():
-    """The finding behind seven of the forms: the run does not use Table 5
+    """The finding behind six of the forms (and part of CR_PS, which also
+    borrows the NFC slopes): the run does not use Table 5
     throughout. Its own parameter files print eight values that differ from
     Table 5 in every file (plus alpha_PPLR in the Baseline files, issue
     #20) and three behavioural coefficients Table 5 omits.

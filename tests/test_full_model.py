@@ -98,7 +98,8 @@ from test_oracle import ALPHA_PP_BASELINE_RUN, requires_cached_run  # noqa: E402
 
 _SIM = range(144, 216)
 # The nine equations issue #17 listed as undiagnosed until 2026-11-27. Their
-# forms are now in empirical.py (seven are the run's own parameter values).
+# forms are now in empirical.py (six use the run's own parameter
+# values; CR_PS borrows the NFC credit-rationing slopes).
 # Holding them at the oracle remains a diagnostic of what they carry.
 FORMERLY_UNDIAGNOSED = ("GCF_NFCD", "SOCB_GVT", "CF_NFF", "r_IBA_PSLR",
                         "r_IBL_NMFILR", "r_IBL_GVTLR", "prop_NFF", "CR_PS",
@@ -378,14 +379,23 @@ def test_gpi_whole_model_response_and_sfc(gpi_cum):
     assert all(c["fnw"] < 1e-6 for c in s.values())
 
 
-_LOST = ("held until 2026-11-27, when government non-fossil capital entered "
-         "the Eq. (6) cap: the full shock now reaches the ceiling on "
-         "non-fossil generation and the half shock does not")
+_NOT_LINEAR = (
+    "linearity held until 2026-11-27. Most of the loss is the ceiling on "
+    "non-fossil generation, which the full shock reaches since government "
+    "capital entered the Eq. (6) cap: full over twice half is 2.43 for GDP, "
+    "0.98 with Eq. (6) as printed. The other power-sector forms of that day "
+    "leave 2-4% (GDP 0.982, consumption 1.035), so 1% fails either way")
+_NOT_SYMMETRIC = (
+    "symmetry held until 2026-11-27. The negative shock drives government "
+    "non-fossil capital to -64, a state that is not an economy, and that "
+    "capital now enters the Eq. (6) cap and the profit rate of Eq. (99). "
+    "With Eq. (6) as printed GDP is symmetric (1.02) and consumption still "
+    "is not (0.756)")
 
 
 @requires_cached_run
 @pytest.mark.parametrize("v", ["GDP", "CONS_HH"])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="linearity " + _LOST)
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=_NOT_LINEAR)
 def test_gpi_whole_model_response_is_linear_within_1_percent(gpi_cum, v):
     full, half = (gpi_cum["empirical", k][v] for k in (1.0, 0.5))
     assert full / (2 * half) == pytest.approx(1.0, abs=0.01)
@@ -393,7 +403,7 @@ def test_gpi_whole_model_response_is_linear_within_1_percent(gpi_cum, v):
 
 @requires_cached_run
 @pytest.mark.parametrize("v", ["GDP", "CONS_HH"])
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="symmetry " + _LOST)
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason=_NOT_SYMMETRIC)
 def test_gpi_whole_model_response_is_symmetric_within_12_percent(gpi_cum, v):
     up, down = (gpi_cum["empirical", k][v] for k in (1.0, -1.0))
     assert -down / up == pytest.approx(1.0, abs=0.12)
