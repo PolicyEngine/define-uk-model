@@ -484,8 +484,11 @@ DIVERGENT.update({
                  "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
     "K_PSFFR": "Eq. (127): the cause is the manual's single depreciation "
                "rate, 0.01227 a quarter. The run's fossil rate delta_KPSFF "
-               "moves from 0.011 to 0.055 in the Baseline and differs by "
-               "scenario. The equation for that rate is not in the manual: "
+               "starts at 0.01227, peaks at 0.0554 and ends at 0.0382 in the "
+               "Baseline, and differs by scenario. With it the equation "
+               "reproduces, except in the combined-policy file, where the "
+               "run scraps the fossil stock to zero in 2032Q1 (so do seven "
+               "other fossil-ban files of the 30). The equation for that rate is not in the manual: "
                "an open question for the authors. Reading the rate from the "
                "run was tried once and not adopted, because it is an outcome "
                "of the run (VALIDATION.md, 2026-12-24)",
