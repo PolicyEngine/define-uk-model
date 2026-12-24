@@ -49,6 +49,7 @@ import pytest
 
 from define_uk.model.calibration import INITIAL_VALUES, PARAMETERS
 from define_uk.model.empirical import ADDED_FORMS, EMPIRICAL_FORMS, RUN_PARAMETERS
+from define_uk.model.scenario import REAL_PATHS
 from define_uk.model.sectors import build_registry, power
 from define_uk.scenarios import POLICY_LEVERS, _TABLES, _run_root
 
@@ -705,6 +706,8 @@ def test_added_forms_reproduce_the_oracle(rel):
     and GPI's government capital included."""
     data = _load(rel)
     for name, (_ref, _kind, _why, func) in ADDED_FORMS.items():
+        if name in REAL_PATHS:  # compared across files: test_own_price_level.py
+            continue
         worst = _max_ratio(lambda s, l, t, f: func(s, l), name, data, rel)
         assert worst <= 1.0, (name, worst)
     if rel == _GPI_FILE:  # without government capital r_KNFF misses there
@@ -837,7 +840,8 @@ def test_baseline_gdp_path_matches_oracle():
     2023Q1-2040Q4 on the S1 baseline, empirical forms, Baseline-run
     alpha_PP, nominal GDP within TOL. It was a strict xfail until the
     mark-up in Eq. (49) was lagged as in the run (2026-12-24: 1.232% to
-    0.180%). It passes only with the world-demand factor fitted to the
+    0.180%, and 0.178% with our own price level in fuel prices and
+    government investment). It passes only with the world-demand factor fitted to the
     run's own exogenous column; with the printed 1.007 the gap is 3.46%.
     Issue #17 asks for real GDP as well, so milestone 2 is not met: see the
     next test."""
@@ -848,7 +852,7 @@ def test_baseline_gdp_path_matches_oracle():
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
     reason="milestone 2, real half (issue #17, item 4): the whole-model "
-    "solve is within 0.557% of the oracle on real GDP (worst in 2039Q2), not "
+    "solve is within 0.559% of the oracle on real GDP (worst in 2039Q2), not "
     "within the 2e-3 printing tolerance")
 def test_baseline_real_gdp_path_matches_oracle():
     assert _baseline_gap("GDP_R") < TOL
@@ -860,7 +864,7 @@ def test_the_solve_does_not_read_the_runs_outcomes():
     every simulated quarter of the reference, they do not move the solve.
 
     It does not cover the columns the solve reads as inputs. Those are the
-    next test, and five of them are outcomes of the run."""
+    next test, and two of them are outcomes of the run."""
     import random
 
     from define_uk.model.scenario import (
@@ -883,12 +887,12 @@ def test_the_solve_does_not_read_the_runs_outcomes():
 
 @requires_cached_run
 def test_the_run_columns_the_solve_reads_after_2022q4():
-    """Every column read that changes after 2022Q4. In five of them the run's policy files differ from
-    its Baseline file, so they are outcomes of the run and not inputs: fuel
-    prices and government investment follow the run's own price level, and
-    the subsidy and spending are the policy. How much of the fit rests on
-    them is in validation/cleanroom_results.json. ROW_Pg and the others are
-    the same in all 30 files."""
+    """Every column read that changes after 2022Q4. In two of them the run's
+    policy files differ from its Baseline file: the power subsidy and the
+    spending that pays for it, which are the policy. The others are the same
+    in all 30 files, the three real paths up to printing. Until 2026-12-24
+    the solve also read P_GAS, P_OIL and GCF_GVT in nominal terms, which
+    follow the run's own price level (test_own_price_level.py)."""
     from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
 
     root = _run_root() / _TABLES
@@ -903,11 +907,14 @@ def test_the_run_columns_the_solve_reads_after_2022q4():
             read |= {k for tag, k in seen if tag == "s"}
     read -= names
     changing = {k for k in read if len({r.get(k) for r in ref[SIM_START - 1:]}) > 1}
-    assert changing == {"GCF_GVTBASE", "POP_OBR", "P_ETSRB", "P_GAS", "P_OIL",
+    assert changing == {"GCF_GVTBASE_REAL", "POP_OBR", "P_ETSRB",
+                        "P_GAS_REAL", "P_OIL_REAL",
                         "ROW_Pg", "SPEND_GVTPS", "SUBS_PS", "g_LFOBR", "t_PS"}
     outcomes = set()
     for f in sorted(root.rglob("Variables_*.csv")):
         other = scenario_inputs(load_reference(f))
         outcomes |= {k for k in changing if any(
-            other[t][k] != ref[t][k] for t in range(SIM_START, len(ref)))}
-    assert outcomes == {"SUBS_PS", "SPEND_GVTPS", "P_GAS", "P_OIL", "GCF_GVTBASE"}
+            other[t][k] != (pytest.approx(ref[t][k], rel=2e-3)
+                            if k.endswith("_REAL") else ref[t][k])
+            for t in range(SIM_START, len(ref)))}
+    assert outcomes == {"SUBS_PS", "SPEND_GVTPS"}
