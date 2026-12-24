@@ -491,9 +491,13 @@ DIVERGENT.update({
                "of the run (VALIDATION.md, 2026-12-24)",
     "DSR_PS": "Eq. (137): " + _RATE,
     "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
-    "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "
-           "of the simulation; cause not known",
 })
+ORACLE_FORMS["P_P"] = (
+    ALL_FILES,
+    "Timing. Eq. (49) reads the mark-up at t; the oracle reads it at t-1, "
+    "like unit cost.",
+    _registered("P_P"),
+)
 # Also printed after all, and these reproduce.
 REPRODUCED |= {
     "lam", "EMP", "GDP_RFE", "mu", "WS", "WR", "INTR_PS", "INTP_PS",

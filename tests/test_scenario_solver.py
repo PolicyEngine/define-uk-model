@@ -109,7 +109,7 @@ def test_empirical_flag_replaces_exactly_the_listed_forms_in_place():
 
     manual = list(build_registry())
     emp = list(build_registry("empirical"))
-    assert len(EMPIRICAL_FORMS) == 39
+    assert len(EMPIRICAL_FORMS) == 40
     # The two profit rates the manual never defines are appended; every
     # manual equation keeps its place and its reference.
     assert [e.name for e in emp[len(manual):]] == list(ADDED_FORMS) == [
