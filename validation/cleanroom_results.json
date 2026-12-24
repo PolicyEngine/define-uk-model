@@ -57,6 +57,27 @@
         "signed_gap_2040Q4": 0.07354,
         "cumulative_gap_2027_2040": 0.03424
       }
+    },
+    "fitted_world_demand_and_prices": {
+      "GDP": {
+        "max_abs_gap": 0.0126,
+        "worst_quarter": "2024Q4",
+        "signed_gap_worst_quarter": 0.0126,
+        "signed_gap_2040Q4": 0.00295
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.01402,
+        "worst_quarter": "2023Q1",
+        "signed_gap_worst_quarter": 0.01402,
+        "signed_gap_2040Q4": -0.00354
+      },
+      "EMIS": {
+        "max_abs_gap": 0.09333,
+        "worst_quarter": "2040Q2",
+        "signed_gap_worst_quarter": 0.09333,
+        "signed_gap_2040Q4": 0.09314,
+        "cumulative_gap_2027_2040": 0.04253
+      }
     }
   }
 }

@@ -47,7 +47,7 @@ from pathlib import Path
 
 import pytest
 
-from define_uk.model.calibration import PARAMETERS
+from define_uk.model.calibration import INITIAL_VALUES, PARAMETERS
 from define_uk.model.empirical import ADDED_FORMS, EMPIRICAL_FORMS, RUN_PARAMETERS
 from define_uk.model.sectors import build_registry, power
 from define_uk.scenarios import POLICY_LEVERS, _TABLES, _run_root
@@ -472,15 +472,44 @@ ORACLE_FORMS["alpha_PP"] = (
 # parameter values explain them, see ORACLE_FORMS.)
 DIVERGENT: dict[str, str] = {}
 
+# Registered 24 December 2026. Until then these were listed as not evaluable,
+# although only their input delta_KPS is missing from the CSVs, and Eq. (130)
+# makes that a constant (_load sets it to the tabulated 0.01227).
+_COST = "form not known, none searched for: worst Baseline miss "
+_RATE = "one constant rate as printed; the run depreciates fossil capital at " \
+        "its own moving rate delta_KPSFF (tests/test_residual_diagnosis.py)"
+DIVERGENT.update({
+    "COST_PSNFF": "Eq. (78): " + _COST + "36%",
+    "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
+                 "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
+    "K_PSFFR": "Eq. (127): the cause is the manual's single depreciation "
+               "rate, 0.01227 a quarter. The run's fossil rate delta_KPSFF "
+               "starts at 0.01227, peaks at 0.0554 and ends at 0.0382 in the "
+               "Baseline, and differs by scenario. With it the equation "
+               "reproduces, except in the combined-policy file, where the "
+               "run scraps the fossil stock to zero in 2032Q1 (so do seven "
+               "other fossil-ban files of the 30). The equation for that rate is not in the manual: "
+               "an open question for the authors. Reading the rate from the "
+               "run was tried once and not adopted, because it is an outcome "
+               "of the run (VALIDATION.md, 2026-12-24)",
+    "DSR_PS": "Eq. (137): " + _RATE,
+    "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
+    "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "
+           "of the simulation; cause not settled in this PR. Holding P_P at "
+           "the run in all quarters takes the whole-model GDP gap from 1.23% "
+           "to 0.37%: a diagnosis and an upper bound, since it also blocks "
+           "feedback from other errors",
+})
+# Also printed after all, and these reproduce.
+REPRODUCED |= {
+    "lam", "EMP", "GDP_RFE", "mu", "WS", "WR", "INTR_PS", "INTP_PS",
+    "OTIBA_PS", "OTIBL_PS", "OTRES_PS", "IBA_PS", "IBL_PS", "EQA_PS",
+    "EQL_PS", "FNWM_PS", "RES_PS", "FNW_PS", "K_PSNFFR",
+}
+
 # Output or an input is not a column of the oracle CSVs, so the equation
 # cannot be compared one at a time (only through a full solve).
-NOT_EVALUABLE = {
-    "lam", "EMP", "GDP_RFE", "LF", "P_P", "mu", "WS", "WR", "Eu_PS", "Fu_PS",
-    "COST_PSNFF", "COST_PSFF", "INTR_PS", "INTP_PS", "OTIBA_PS",
-    "OTIBL_PS", "OTRES_PS", "delta_KPS", "IBA_PS",
-    "IBL_PS", "EQA_PS", "EQL_PS", "FNWM_PS", "RES_PS", "FNW_PS", "K_PSFFR",
-    "K_PSNFFR", "ILLIQ_PS", "DSR_PS",
-}
+NOT_EVALUABLE = {"LF", "Eu_PS", "Fu_PS", "delta_KPS"}
 
 
 # §3.1 / §3.4 (2026-11-06, round 4). Forms not diagnosed unless stated.
@@ -551,6 +580,7 @@ def _load(rel: str) -> list[dict[str, float]]:
         if "ROW_DR" in r and "PF" in r:
             r.setdefault("ROW_D", r["ROW_DR"] * r["PF"])
         r.setdefault("t_PS", float(t))
+        r.setdefault("delta_KPS", INITIAL_VALUES["delta_KPSFF"])  # Eq. (130)
     return data
 
 
