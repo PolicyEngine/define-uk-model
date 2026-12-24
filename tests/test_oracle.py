@@ -856,9 +856,11 @@ def test_baseline_real_gdp_path_matches_oracle():
 
 @requires_cached_run
 def test_the_solve_does_not_read_the_runs_outcomes():
-    """Leak check. Scramble every column the registry determines, in every
-    simulated quarter of the reference: the solved path must not move. So
-    the gap above is not small because the answer was read."""
+    """Leak check, for the columns the registry determines. Scrambled in
+    every simulated quarter of the reference, they do not move the solve.
+
+    It does not cover the columns the solve reads as inputs. Those are the
+    next test, and five of them are outcomes of the run."""
     import random
 
     from define_uk.model.scenario import (
@@ -877,3 +879,35 @@ def test_the_solve_does_not_read_the_runs_outcomes():
     a, b = (solve_path(registry, r, overrides=over) for r in (ref, scrambled))
     for t in range(SIM_START, len(ref)):
         assert all(a[t][v] == b[t][v] for v in registry.names()), t
+
+
+@requires_cached_run
+def test_the_run_columns_the_solve_reads_after_2022q4():
+    """Every column read that changes after 2022Q4. In five of them the run's policy files differ from
+    its Baseline file, so they are outcomes of the run and not inputs: fuel
+    prices and government investment follow the run's own price level, and
+    the subsidy and spending are the policy. How much of the fit rests on
+    them is in validation/cleanroom_results.json. ROW_Pg and the others are
+    the same in all 30 files."""
+    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+
+    root = _run_root() / _TABLES
+    ref = scenario_inputs(load_reference(root / _BASELINE_FILE))
+    registry = build_registry("empirical")
+    path = solve_path(registry, ref, overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
+    names, read = set(registry.names()), set()
+    for t in range(SIM_START, len(ref)):
+        for eq in registry:
+            seen: set = set()
+            eq.func(_Recorder(path[t], seen, "s"), _Recorder(path[t - 1], seen, "l"))
+            read |= {k for tag, k in seen if tag == "s"}
+    read -= names
+    changing = {k for k in read if len({r.get(k) for r in ref[SIM_START - 1:]}) > 1}
+    assert changing == {"GCF_GVTBASE", "POP_OBR", "P_ETSRB", "P_GAS", "P_OIL",
+                        "ROW_Pg", "SPEND_GVTPS", "SUBS_PS", "g_LFOBR", "t_PS"}
+    outcomes = set()
+    for f in sorted(root.rglob("Variables_*.csv")):
+        other = scenario_inputs(load_reference(f))
+        outcomes |= {k for k in changing if any(
+            other[t][k] != ref[t][k] for t in range(SIM_START, len(ref)))}
+    assert outcomes == {"SUBS_PS", "SPEND_GVTPS", "P_GAS", "P_OIL", "GCF_GVTBASE"}

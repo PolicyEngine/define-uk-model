@@ -55,7 +55,7 @@ sheets sum) are asserted each period, not assumed.
 | 2 | High-level macro + production (§3.2–3.3) | baseline GDP path vs oracle | **not passed** (status 2026-11-17) — every equation is transcribed and the gate is a real solve (`tests/test_oracle.py::test_baseline_gdp_path_matches_oracle` for nominal GDP, which passes since 2026-12-24, and `test_baseline_real_gdp_path_matches_oracle`, strict xfail). With §3.1/§3.4 held at the oracle, solved GDP is within 0.09% (empirical forms; 0.41% before 2026-11-27) / 0.43% (manual) of it every quarter; the empirical figure is now inside the 2e-3 printing tolerance that closure was measured against, but the gate is the whole-model solve. Solved as a whole model (milestones 3–4 landed) with the 40 oracle-derived forms, baseline nominal GDP is within 0.180% of the oracle in every quarter and real GDP within 0.557% (2026-12-24; 1.23% and 1.40% on 2026-11-27, nominal GDP 3.7% with the 25 forms of 2026-11-24, 44% low before them). Milestone 2 asks for 2e-3 on both nominal and real GDP (issue #17), so it is not met. The nominal pass also depends on the world-demand factor fitted to the run's exogenous column (3.46% with the printed one). See "Scenario solver" and "Whole model" below. |
 | 3 | Sectoral equations (§3.4.1–3.4.7) | full S1 baseline vs oracle within tolerance | **transcribed, not passed** (2026-11-06) — every equation registered and solving. Status 2026-11-24: with the consumption form of Eq. (318) and five equity-revaluation forms found from the cached outputs, the whole-model baseline was within 3.7% of the oracle on GDP and 4.9% on household consumption. Status 2026-11-27: the nine equations then undiagnosed are explained (below); nominal GDP is within 1.23% (real GDP 1.40%) and consumption 1.8%, and with the nine held at the oracle GDP is within 0.5% (`tests/test_full_model.py`). |
 | 4 | Ecosystem block (§3.1) | emissions/energy paths vs oracle | **transcribed, not passed** (2026-11-06) — registered and solving inside the whole model. Status 2026-12-24: emissions end 8.9% above the oracle in 2040Q4 and 3.6% above it summed over 2027–2040 (85% and 43% before the power-sector parameters were read from the run's own parameter files; pinned in `tests/test_full_model.py`). What remains is in the fossil-generation residual (non-fossil capital 9% low). |
-| 5 | Policy scenarios (regulation, green public investment, 1.1 extensions) | scenario deltas vs published figures per `VALIDATION.md` | **not possible as specified**: no v1.1 scenario results are published (VALIDATION.md targets 2–3). Cumulative nominal GDP per pound of GPI is -0.05 against the oracle's 2.25, the wrong sign (0.13 before the lagged mark-up of 2026-12-24, 1.84 before the power-sector forms of 2026-11-27, 1.52 before 2026-11-24); the clean-room price level falls four times as far by 2040, so this is not a multiplier estimate. The oracle's 2.25 is measured from the policy start (2.30 over the full simulation from 2023; the clean-room shock has no delta before 2027, so the policy window is the like-for-like one). Diagnostic only; nothing served comes from the clean-room model. |
+| 5 | Policy scenarios (regulation, green public investment, 1.1 extensions) | scenario deltas vs published figures per `VALIDATION.md` | **not possible as specified**: no v1.1 scenario results are published (VALIDATION.md targets 2–3). Cumulative nominal GDP per pound of GPI is -0.05 against the oracle's 2.25, the wrong sign, when only the spending moves; with the subsidy also removed, as in the oracle's GPI file, it is 0.98 (real GDP 4.66) (0.13 before the lagged mark-up of 2026-12-24, 1.84 before the power-sector forms of 2026-11-27, 1.52 before 2026-11-24); the clean-room price level falls four times as far by 2040, so this is not a multiplier estimate. The oracle's 2.25 is measured from the policy start (2.30 over the full simulation from 2023; the clean-room shock has no delta before 2027, so the policy window is the like-for-like one). Diagnostic only; nothing served comes from the clean-room model. |
 
 Tolerances are set per-milestone when the first comparison runs, and recorded
 in `VALIDATION.md` alongside the replication-gate entries — the oracle
@@ -166,10 +166,33 @@ the run's printed P_P, μ and UC alone and committed before any solve used it
 
 It also explains something it was not chosen on. The policy files start from
 a different 2022Q4 mark-up (0.1704 against 0.176). With that value and their
-α_PP, our model has the run's policy-minus-Baseline differences before 2027.
+α_PP, our model has the run's policy-minus-Baseline differences in real GDP
+and prices before 2027. Its nominal GDP difference is larger, +7.4 summed
+over 2023–2026 against +4.8.
 
 Measured once, largest gaps, printed → lagged: nominal GDP 1.232% → 0.180%,
 real GDP 1.402% → 0.557%, emissions 9.23% → 8.92%. Milestone 2 is not met.
+
+The fit is not free of the run. No column with an equation is read
+(`test_the_solve_does_not_read_the_runs_outcomes`), but the solve does read
+inputs from the run in every quarter, and five of them are outcomes there:
+they differ between the run's own files, and no equation of the manual gives
+them. Each was held once at its 2022Q4 value. That is a hard test for the
+fuel prices, since 2022Q4 is the gas price peak, and for government
+investment, which grows.
+
+| Held at 2022Q4 | Nominal GDP | Real GDP | Emissions |
+|---|---|---|---|
+| Nothing (the model's result) | 0.180% | 0.557% | 8.92% |
+| Power subsidy, SUBS_PS (zero) | 0.335% | 0.445% | 10.10% |
+| Green public spending, SPEND_GVTPS (zero) | 0.216% | 0.801% | 15.48% |
+| Gas price, P_GAS | 5.41% | 2.12% | 12.64% |
+| Oil price, P_OIL | 0.198% | 0.585% | 20.49% |
+| Government investment, GCF_GVT | 1.23% | 1.83% | 7.97% |
+| The first four | 5.60% | 2.11% | 28.23% |
+| All five | 6.92% | 2.43% | 25.46% |
+
+So the nominal fit rests on the run's gas price path.
 
 What is still not reproduced one equation at a time
 (`tests/test_oracle.py::DIVERGENT`):

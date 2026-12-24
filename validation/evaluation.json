@@ -122,7 +122,7 @@
         "path": "validation/cleanroom_results.json",
         "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
       },
-      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2038Q1); +0.00118 in 2040Q4. Real GDP: 0.00557. World demand grows by the fitted factor 1.00742. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: met. Real GDP: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2038Q1); +0.00118 in 2040Q4. Real GDP: 0.00557. World demand grows by the fitted factor 1.00742. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: met. Real GDP: not met. The solve reads five outcomes of the run after 2022Q4: gas and oil prices, government investment, green public spending and the power subsidy. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
     },
     {
       "id": "cleanroom_gdp_gap_unfitted",
@@ -146,7 +146,7 @@
         "path": "validation/cleanroom_results.json",
         "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
       },
-      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); -0.03457 in 2040Q4. Real GDP: 0.0171. World demand grows by the manual's printed factor 1.007; no fitted factor. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); -0.03457 in 2040Q4. Real GDP: 0.0171. World demand grows by the manual's printed factor 1.007; no fitted factor. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. The solve reads five outcomes of the run after 2022Q4: gas and oil prices, government investment, green public spending and the power subsidy. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
     },
     {
       "id": "cleanroom_emissions_gap",

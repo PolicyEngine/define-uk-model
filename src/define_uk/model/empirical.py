@@ -370,7 +370,7 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
     "P_P": (
         "Eq. (49) with the mark-up lagged like the unit cost it is applied "
         "to: (1 + mu(-1)) UC(-1), where the manual prints (1 + mu) UC(-1). "
-        "Exact to printing in 26 of the 30 files and in the data quarters "
+        "Within printing in 26 of the 30 files and in the data quarters "
         "before 2023. The other four are fossil-fuel ban files, which leave "
         "it, and the manual's form too, from the quarter generation hits "
         "capacity (tests/test_producer_price.py).",

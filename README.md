@@ -148,9 +148,13 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   model solves. With 40 forms found from the cached outputs, baseline nominal GDP is
   within 0.18% of the upstream in every quarter, real GDP within 0.56% and
   emissions within 8.9%. Issue #17 asks for 0.2% on both GDP measures, so
-  milestone 2 is not met. Its nominal GDP response to green public
-  investment has the wrong sign (-0.05 per pound against the upstream's
-  2.25), so it says nothing about the multiplier. With the manual as
+  milestone 2 is not met. The solve still reads five outcomes of the run
+  after 2022Q4 (gas and oil prices, government investment, green public
+  spending and the power subsidy); with all five held at their 2022Q4 values
+  the gaps are 6.9% on nominal GDP and 2.4% on real GDP. Its nominal GDP
+  response to green public investment is -0.05 per pound for the spending
+  alone and 0.98 with the subsidy also removed, as in the upstream's file,
+  against 2.25, so it says nothing about the multiplier. With the manual as
   printed GDP ends 48% low. It is a diagnostic only.
   Eight of
   the 40 keep the manual's equation and change its coefficients: six use
