@@ -10,8 +10,9 @@ Clean-room implementation from the published manual (p. 48). The upstream
 R code is an output oracle only and is never read to write equations here
 (see REIMPLEMENTATION.md).
 
-Manual gaps (``MANUAL_GAPS``): r_BOEQ and INF_A have no equation; spr_psa, minr_ps and
-delta_rlhh are not in Table 5; the "delta_jt" of Eq. (401) is not defined.
+Manual gaps (``MANUAL_GAPS``): r_BOEQ and INF_A have no equation; Eq. (397)
+omits the inflation floor Table 5 lists; spr_psa, minr_ps and delta_rlhh are
+not in Table 5; the "delta_jt" of Eq. (401) is not defined.
 """
 
 from __future__ import annotations
@@ -57,6 +58,16 @@ MANUAL_GAPS = {
         "sector's liabilities' and not otherwise defined. Read as the "
         "sector's default rate for NFC and PS (DEF_NFC, DEF_PS: the only "
         "time-varying liability write-off rates) and delta_IBL_j otherwise."
+    ),
+    "minr_boe": (
+        "Eq. (397) as printed takes the log of last quarter's inflation with "
+        "no floor, which has no value when inflation is zero or negative. "
+        "Table 5 lists minr_boe = 0.01, 'minimum inflation rate floor in the "
+        "BoE Taylor rule', but no equation uses it. Implemented as "
+        "max(INF_A(-1), minr_boe) inside the log. The cached run needs it: "
+        "lagged inflation is below 1% in 107 simulated quarters across all "
+        "30 files, three of them (2023Q3-2024Q1, all negative) in the "
+        "Baseline, and Eq. (397) with the floor reproduces r_BOE there."
     ),
     "eq_397_taylor_inputs": (
         "Eq. (397) reads inflation INF; the model's inflation variable is "
