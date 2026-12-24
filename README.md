@@ -169,8 +169,8 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   and one uses a world-demand growth factor (1.00742) fitted to the run's
   printed world-demand path. That fitted factor helps GDP and worsens emissions:
   with the printed 1.007 the gaps are 3.3% on nominal GDP, 1.8% on real GDP and 7.7% on emissions.
-  World price growth is also taken from its own printed level column, at more
-  figures than the printed rate.
+  World prices are read from the upstream's own level column, so they are an
+  input and test nothing.
   Protocol: [REIMPLEMENTATION.md](REIMPLEMENTATION.md).
 - **Local only:** nothing is hosted and the upstream is never redistributed
   ([LICENSE-STATUS.md](LICENSE-STATUS.md)).
