@@ -110,10 +110,11 @@ def test_empirical_flag_replaces_exactly_the_listed_forms_in_place():
     manual = list(build_registry())
     emp = list(build_registry("empirical"))
     assert len(EMPIRICAL_FORMS) == 40
-    # The two profit rates the manual never defines are appended; every
+    # The two profit rates the manual never defines, and the three nominal
+    # columns that carry the run's price level, are appended; every
     # manual equation keeps its place and its reference.
     assert [e.name for e in emp[len(manual):]] == list(ADDED_FORMS) == [
-        "r_KNFF", "r_KFF"]
+        "r_KNFF", "r_KFF", "P_GAS", "P_OIL", "GCF_GVTBASE"]
     emp = emp[:len(manual)]
     assert [e.name for e in manual] == [e.name for e in emp]  # solve order kept
     assert [e.manual_ref for e in manual] == [e.manual_ref for e in emp]

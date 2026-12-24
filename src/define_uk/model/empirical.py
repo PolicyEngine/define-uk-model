@@ -2,7 +2,8 @@
 
 Forty equations where the pinned upstream run's numbers depart from
 the DEFINE-UK Model Manual v1.1 as printed, with the form those numbers do
-follow, and two the manual uses but never defines. Each form was found from
+follow, two the manual uses but never defines, and three it calls exogenous
+that carry the run's price level. Each form was found from
 the cached output CSVs alone (lag swaps, one-column and ratio searches over
 every printed variable; round 2 of the 6 Nov 2026 review; consumption and
 the equity revaluations on 24 Nov 2026; the run's own parameter values and
@@ -13,7 +14,7 @@ source code.
 
 The default registry is the manual as printed. ``build_registry(
 forms="empirical")`` replaces these 40 equations in place (same variable,
-same manual_ref, same solve order) and adds the two of ``ADDED_FORMS``, so
+same manual_ref, same solve order) and adds the five of ``ADDED_FORMS``, so
 a solve can be run both ways and the difference attributed equation by
 equation.
 
@@ -386,7 +387,8 @@ def _profit_rate(s: State, revenue: float, cost: float, capital: float) -> float
 # Variables the manual reads but never defines, so the manual registry has
 # no equation to replace: name -> (manual_ref, kind, why, func). The
 # empirical registry adds them; under the manual as printed they stay
-# exogenous (and inert, since alpha_1bNFF defaults to 0).
+# exogenous (the two profit rates are inert there, since alpha_1bNFF
+# defaults to 0).
 ADDED_FORMS: dict[str, tuple[str, str, str, Callable[[State, State], float]]] = {
     "r_KNFF": (
         "§3.3.2 eq. (99)[NFF]", "identity",
@@ -407,12 +409,33 @@ ADDED_FORMS: dict[str, tuple[str, str, str, Callable[[State, State], float]]] = 
         lambda s, l: _profit_rate(
             s, s["P_ELEC"] * s["E_ELECFF"], s["COST_PSFF"], s["K_PSFF"]),
     ),
+    # Exogenous in the manual, but in the run a fixed real path times the
+    # producer price of the same quarter: column / P_P is the same in all 30
+    # files, within printing, in every quarter (tests/test_own_price_level.py).
+    # The nominal column therefore carries the run's own price level, and a
+    # solve that reads it is partly given the answer. These compute the
+    # column from the solved P_P. Adopted for that reason alone.
+    "P_GAS": (
+        "§3.3.1 eq. (59)[GAS]", "identity",
+        "Wholesale gas price: the run's real path times our P_P.",
+        lambda s, l: s["P_GAS_REAL"] * s["P_P"],
+    ),
+    "P_OIL": (
+        "§3.3.1 eq. (59)[OIL]", "identity",
+        "Wholesale oil price: the run's real path times our P_P.",
+        lambda s, l: s["P_OIL_REAL"] * s["P_P"],
+    ),
+    "GCF_GVTBASE": (
+        "§3.4.3 eq. (272)[BASE]", "identity",
+        "Baseline government investment: the run's real path times our P_P.",
+        lambda s, l: s["GCF_GVTBASE_REAL"] * s["P_P"],
+    ),
 }
 
 
 def apply(registry: Registry) -> None:
     """Replace the 40 manual equations with their empirical forms in place
-    and add the two of ``ADDED_FORMS``."""
+    and add the five of ``ADDED_FORMS``."""
     by_name = {eq.name: eq for eq in registry}
     for name, (_why, func) in EMPIRICAL_FORMS.items():
         old = by_name[name]
