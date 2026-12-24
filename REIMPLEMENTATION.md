@@ -256,6 +256,74 @@ One equation at a time
   the run scraps the fossil stock to zero in 2032Q1, as it does in seven
   other fossil-ban files.
 
+### What separates our investment response from the run's (2026-12-24)
+
+This is our model's estimate and is not validated. It explains a difference
+between two models. The published multiplier stays 2.25, and no figure below
+replaces it.
+
+Both columns of money are policy minus baseline, summed over 2027Q1-2040Q4,
+for the same £91.2bn of green public investment. Our policy
+solve changes the spending and nothing else. The run's policy file differs
+from its Baseline file in more than that, so the differences are put into
+our solves one at a time. The steps are close to additive (third table); two
+orders are shown.
+
+| Order 1: each row adds one step | Nominal GDP per pound | Nominal GDP, £bn | Real GDP, £bn | Price level, 2040Q4 |
+|---|---|---|---|---|
+| Our solve as it stands | -0.08 | -7.1 | +366.1 | -1.41% |
+| + α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | 1.92 | +175.5 | +298.3 | -0.84% |
+| + 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | 1.46 | +133.1 | +292.8 | -0.90% |
+| + Power sector subsidy as in the policy file | 2.49 | +227.1 | +348.4 | -0.84% |
+| + The run's own investment split in both solves (diagnosis only) | 2.67 | +243.6 | +262.0 | -0.26% |
+| Cached run | 2.25 | +205.1 | +252.2 | -0.33% |
+
+| Order 2: the reverse | Nominal GDP per pound | Nominal GDP, £bn | Real GDP, £bn | Price level, 2040Q4 |
+|---|---|---|---|---|
+| Our solve as it stands | -0.08 | -7.1 | +366.1 | -1.41% |
+| + The run's own investment split in both solves (diagnosis only) | 0.08 | +7.6 | +278.7 | -0.80% |
+| + Power sector subsidy as in the policy file | 1.14 | +103.9 | +335.7 | -0.77% |
+| + 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | 0.64 | +58.7 | +329.2 | -0.83% |
+| + α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | 2.67 | +243.6 | +262.0 | -0.26% |
+| Cached run | 2.25 | +205.1 | +252.2 | -0.33% |
+
+| What each step adds, over every order | Nominal GDP, £bn | Real GDP, £bn |
+|---|---|---|
+| α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | +182.1 to +185.3 | -68.2 to -66.8 |
+| 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | -45.2 to -42.4 | -6.6 to -5.5 |
+| Power sector subsidy as in the policy file | +94.0 to +96.3 | +55.6 to +57.1 |
+| The run's own investment split in both solves (diagnosis only) | +14.5 to +16.7 | -87.6 to -86.3 |
+
+- α_PP and the starting mark-up are differences between the run's two files
+  that are not the policy. The α_PP step is additive: with no policy at all
+  it gives +184.7 on nominal GDP and -66.5 on real GDP over 2027-2040.
+- Our solve overstates that effect where the run shows it, over 2027-2031
+  (last table): on nominal GDP by 57% to 71% with α_PP alone and 4% to 13% with the
+  mark-up too, which the run's files also carry. On real GDP it is within 7%.
+  After 2031 the files cannot check it, and 85% of the step falls there. So
+  how much of the run's 2.25 comes from α_PP is not established.
+- The policy replaces the Baseline's subsidy with public investment, but the
+  subsidy column itself is an outcome of the run, so this step reads the run
+  and is not a separable lever.
+- The investment split is an outcome of the run. Reading it is a diagnosis
+  and never part of a model result. It matters because our fossil cost,
+  Eq. (79), does not reproduce. With the run's electricity price read in
+  both solves in its place, the end point is 2.21 per pound of nominal
+  GDP and +172.7 on real GDP. The nominal figure is close to the run's by
+  coincidence: real GDP is 80 short.
+- With all four steps in, our solve still does not match the run: nominal
+  GDP is +38.5 away and real GDP +9.8. That remainder is not explained.
+
+| No policy, 2027Q1-2031Q4 | Nominal GDP, £bn | Real GDP, £bn |
+|---|---|---|
+| Ours, α_PP alone | +26.9 | -24.8 |
+| Ours, α_PP and the starting mark-up | +17.7 | -25.6 |
+| Run, fossil fuel ban that starts in 2032 | +15.7 | -24.1 |
+| Run, housing regulation (an active policy) | +17.1 | -26.7 |
+
+Every combination is in `validation/multiplier_breakdown.json`, written by
+`scripts/multiplier_breakdown.py` (`--check` with a cached run).
+
 ### Whole model (2026-11-06, round 4)
 
 §3.1 (Eqs. (1)-(20)) and §3.4.1-§3.4.7 (Eqs. (159)-(401)) are implemented from
