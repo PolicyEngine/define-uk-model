@@ -13,8 +13,7 @@ of 2.25, and none of its figures is a replacement for it.
 
 Our policy solve changes one thing, the spending. The run's policy file
 differs from its Baseline file in more than that. Four differences are put
-into our solves here, in every combination, because what one adds depends
-on which are already in.
+into our solves here, in every combination. The steps are close to additive.
 """
 
 from __future__ import annotations
@@ -58,8 +57,10 @@ STEPS = {
         "reads_run_outcomes": False},
     "subsidy": {
         "what": "Policy solve takes the power sector subsidy SUBS_PS from the "
-                "policy file, where public investment replaces it.",
-        "reads_run_outcomes": False},
+                "policy file, where public investment replaces it. Read from "
+                "the run: the column is an outcome of the run under the "
+                "policy's settings, not a lever we can set.",
+        "reads_run_outcomes": True},
     "investment_split": {
         "what": "Both solves read the run's own non-fossil share of power "
                 "investment, prop_NFF, each from its own file. Diagnosis "

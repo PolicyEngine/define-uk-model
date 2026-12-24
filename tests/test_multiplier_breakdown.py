@@ -33,7 +33,7 @@ def test_nominal_and_real_gdp_are_always_given_together():
 
 def test_steps_that_read_an_outcome_of_the_run_say_so():
     assert [s for s, v in RESULT["steps"].items() if v["reads_run_outcomes"]] == [
-        "investment_split"]
+        "subsidy", "investment_split"]
     assert "Diagnosis only" in RESULT["steps"]["investment_split"]["what"]
 
 

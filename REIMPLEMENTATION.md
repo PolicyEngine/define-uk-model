@@ -266,8 +266,8 @@ Both columns of money are policy minus baseline, summed over 2027Q1-2040Q4,
 for the same £91.2bn of green public investment. Our policy
 solve changes the spending and nothing else. The run's policy file differs
 from its Baseline file in more than that, so the differences are put into
-our solves one at a time. What a step adds depends on what is already in, so
-two orders are shown and the third table gives the range over all 24.
+our solves one at a time. The steps are close to additive (third table); two
+orders are shown.
 
 | Order 1: each row adds one step | Nominal GDP per pound | Nominal GDP, £bn | Real GDP, £bn | Price level, 2040Q4 |
 |---|---|---|---|---|
@@ -302,13 +302,15 @@ two orders are shown and the third table gives the range over all 24.
   mark-up too, which the run's files also carry. On real GDP it is within 7%.
   After 2031 the files cannot check it, and 85% of the step falls there. So
   how much of the run's 2.25 comes from α_PP is not established.
-- The subsidy is part of how the run states the policy: its Baseline pays a
-  subsidy that the policy file replaces with public investment.
+- The policy replaces the Baseline's subsidy with public investment, but the
+  subsidy column itself is an outcome of the run, so this step reads the run
+  and is not a separable lever.
 - The investment split is an outcome of the run. Reading it is a diagnosis
   and never part of a model result. It matters because our fossil cost,
   Eq. (79), does not reproduce. With the run's electricity price read in
   both solves in its place, the end point is 2.21 per pound of nominal
-  GDP and +172.7 on real GDP.
+  GDP and +172.7 on real GDP. The nominal figure is close to the run's by
+  coincidence: real GDP is 80 short.
 - With all four steps in, our solve still does not match the run: nominal
   GDP is +38.5 away and real GDP +9.8. That remainder is not explained.
 
