@@ -1,8 +1,10 @@
 """What carries the clean-room model's remaining misses (24 December 2026).
 
 Diagnosis only, from the cached CSVs and the manual. Nothing here changes an
-equation or feeds the default solve. The GDP gap of these counterfactuals
-was not measured, so a later decision to adopt a form is not made on it.
+equation or feeds the default solve. The GDP gap of these counterfactuals is
+not measured here. The variant with two depreciation rates was measured once
+on draft PR #41 (8694c8e), and the decision not to adopt it was made after
+seeing that result (VALIDATION.md, 2026-12-24).
 """
 
 import pytest
@@ -43,8 +45,8 @@ def _one_step(func, name, data):
 def test_the_run_splits_the_power_sector_depreciation_rate(base, gpi):
     """Accounting gap in our capital stocks. Eq. (130) prints one constant
     rate and we apply 0.01227 to both technologies. The run prints two: the
-    non-fossil one is that constant, the fossil one moves (up to 0.053 a
-    quarter in the Baseline, 0.09 under GPI). Each stock accumulates with
+    non-fossil one is that constant, the fossil one moves (up to 0.055 a
+    quarter in the Baseline, 0.101 under GPI). Each stock accumulates with
     its own rate and misses with the other. Table 5 lists a curvature
     exponent for fossil decommissioning (exp_KPSFF = 3) that no printed
     equation uses."""

@@ -138,7 +138,9 @@ growth, Eq. (376), read from the run at 4 s.f. and compounded into the
 foreign price level, up to 0.56% off the run's own. Recovered from that
 column alone (`define_uk.model.derived`) and measured once, it moves the
 GDP gap from 1.232% to 1.260%. It does not explain the residual, and the
-default solve does not use it.
+default solve does not use it. It met the same rule as world demand growth
+and was left out after the gap got slightly worse, so that choice depended
+on the outcome. It is being revisited.
 
 With all of the above the whole-model baseline is within 1.23% of the
 oracle on GDP (worst in 2025Q1) and emissions end 9.2% high.
@@ -153,9 +155,12 @@ What is still not reproduced one equation at a time
   rate (fossil 91% at the run's own). The form is open;
 - fossil capital, the debt service ratio and illiquidity, Eqs. (127), (137)
   and (136). The manual prints one depreciation rate for power capital; the
-  run's fossil rate moves from 0.011 to 0.055 in the Baseline, and its
-  equation is not in the manual. This is an open question for the authors.
-  It explains the first two and part of the third;
+  run's fossil rate starts at 0.01227, peaks at 0.0554 and ends at 0.0382
+  in the Baseline, and its equation is not in the manual. This is an open
+  question for the authors. It explains the first two and part of the
+  third, except fossil capital in the combined-policy comparison file: there
+  the run scraps the fossil stock to zero in 2032Q1, as it does in seven
+  other fossil-ban files;
 - the producer price, Eq. (49), in the first six quarters, by at most 1.3%.
 
 ### Whole model (2026-11-06, round 4)
@@ -201,7 +206,10 @@ Why the baseline solve does not reproduce, equation by equation:
   RP_PS, DSR_PS, LEND_PS, FNW_PS) follows. Exogenising prop_NFF, CR_PS and
   DEF_PS at the oracle does not fix it.
 - Price level 1.2% low from 2023Q1 (P, GO_P): Eq. (49) marks up last
-  quarter's UC, which the CSVs do not print, so it is seeded from Table 6.
+  quarter's UC. Corrected 2026-12-24: the CSVs do print `UC`, and the solve
+  starts from the run's own 2022Q4 value, not from Table 6. The miss is in
+  Eq. (49) itself, which does not reproduce the run's first six quarters
+  even on the run's own inputs.
 - Manual Eq. (84): the solved P_ELEC ends 110% above the oracle (the
   empirical form keeps it within 0.4%).
 - Eq. (139): every Baseline file uses α_PP = 0.2748, every policy file
