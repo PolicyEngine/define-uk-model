@@ -77,8 +77,10 @@ def measure() -> dict:
     ref = scenario_inputs(load_reference(_run_root() / _TABLES / BASELINE))
     alpha = _alpha_pp()
     price = derived.world_price_growth(_run_root() / _TABLES / BASELINE)
-    # The last two keep Eq. (49) as printed: the model as it stood before
-    # the lagged mark-up, and the one measurement fixed in advance by
+    printed = {"ROW_Pg": [r["RoW_Pg"] for r in ref]}
+    # printed_world_prices is the model as it stood before the derived world
+    # price growth. The last two also keep Eq. (49) as printed: the model
+    # before the lagged mark-up, and the one measurement fixed in advance by
     # validation/growth_parameter_candidates.json, which was made on it.
     solves = {
         name: gaps(solve_path(registry(fitted, lagged), ref, max_iter=5000,
@@ -86,7 +88,8 @@ def measure() -> dict:
         for name, fitted, lagged, extra in (
             ("fitted_world_demand", True, True, {}),
             ("printed_world_demand", False, True, {}),
-            ("printed_markup", True, False, {}),
+            ("printed_world_prices", True, True, printed),
+            ("printed_markup", True, False, printed),
             ("printed_markup_fitted_prices", True, False,
              {"ROW_Pg": price}))}
     return {
