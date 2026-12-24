@@ -1,0 +1,2239 @@
+{
+ "generator": "scripts/measure_policy_scenarios.py",
+ "what": "Clean-room whole-model solves of the cached policy scenarios (empirical forms plus model/policy.py) against the cached run. Internal check only: not validation, not served.",
+ "upstream_commit": "846081a580a6033159d5c421632ad8f0b30d0ded",
+ "variables": {
+  "GDP": "nominal GDP",
+  "GDP_R": "real GDP",
+  "EMIS": "total emissions"
+ },
+ "units": "gaps are shares; effects are sums over 2027Q1-2040Q4 in GBP bn (real: 2022 prices) and MtCO2e",
+ "same_solve_as": {
+  "gvt_investment/Baseline": [
+   "housing_regulation/Baseline",
+   "mixed/mutual_trust/Baseline",
+   "power_sector_regulation/false_confidence/Baseline",
+   "power_sector_regulation/mutual_trust/Baseline",
+   "power_sector_regulation/no_forward_guidance/Baseline",
+   "power_sector_regulation/poor_credibility/Baseline",
+   "power_sector_regulation/unexpected_enforcement/Baseline"
+  ],
+  "housing_regulation/Housing Regulation + Subsidy": [
+   "mixed/mutual_trust/Housing Regulation + Subsidy"
+  ],
+  "mixed/mutual_trust/Fossil Fuel Ban + Subsidy": [
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban + Subsidy"
+  ],
+  "power_sector_regulation/false_confidence/Power Sector Subsidy": [
+   "power_sector_regulation/mutual_trust/Power Sector Subsidy",
+   "power_sector_regulation/no_forward_guidance/Power Sector Subsidy",
+   "power_sector_regulation/poor_credibility/Power Sector Subsidy",
+   "power_sector_regulation/unexpected_enforcement/Power Sector Subsidy"
+  ]
+ },
+ "solves": {
+  "fitted_world_demand": {
+   "gvt_investment/Baseline": {
+    "GDP": {
+     "level_gap": 0.00195,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00031,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00068,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00061,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.0048,
+     "level_gap_quarter": "2037Q4",
+     "before_policy": 0.00053,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/GPI + Green Bonds": {
+    "GDP": {
+     "level_gap": 0.00331,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00036,
+     "effect_ours": 263.12,
+     "effect_run": 205.1,
+     "effect_worst": 0.00264,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00268,
+     "level_gap_quarter": "2031Q3",
+     "before_policy": 0.00075,
+     "effect_ours": 283.04,
+     "effect_run": 252.2,
+     "effect_worst": 0.0029,
+     "effect_worst_quarter": "2031Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00152,
+     "level_gap_quarter": "2030Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -568.02,
+     "effect_run": -580.12,
+     "effect_worst": 0.00495,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/Green Power Subsidy": {
+    "GDP": {
+     "level_gap": 0.00202,
+     "level_gap_quarter": "2040Q3",
+     "before_policy": 0.00036,
+     "effect_ours": -253.66,
+     "effect_run": -252.9,
+     "effect_worst": 0.00072,
+     "effect_worst_quarter": "2036Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00084,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -63.11,
+     "effect_run": -47.3,
+     "effect_worst": 0.00066,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -521.26,
+     "effect_run": -531.48,
+     "effect_worst": 0.00464,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00198,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00036,
+     "effect_ours": 278.1,
+     "effect_run": 271.1,
+     "effect_worst": 0.00086,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2030Q1",
+     "before_policy": 0.00075,
+     "effect_ours": -154.51,
+     "effect_run": -149.9,
+     "effect_worst": 0.00026,
+     "effect_worst_quarter": "2038Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00648,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -427.1,
+     "effect_run": -426.08,
+     "effect_worst": 0.00261,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation": {
+    "GDP": {
+     "level_gap": 0.00217,
+     "level_gap_quarter": "2039Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 194.08,
+     "effect_run": 186.4,
+     "effect_worst": 0.00082,
+     "effect_worst_quarter": "2038Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00075,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -108.13,
+     "effect_run": -104.2,
+     "effect_worst": 0.00019,
+     "effect_worst_quarter": "2031Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00498,
+     "level_gap_quarter": "2037Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -216.49,
+     "effect_run": -216.57,
+     "effect_worst": 0.00037,
+     "effect_worst_quarter": "2037Q3"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Both Regulations + Subsidies": {
+    "GDP": {
+     "level_gap": 0.00254,
+     "level_gap_quarter": "2031Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -93.35,
+     "effect_run": -115.8,
+     "effect_worst": 0.00195,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00211,
+     "level_gap_quarter": "2031Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -79.02,
+     "effect_run": -83.0,
+     "effect_worst": 0.00219,
+     "effect_worst_quarter": "2031Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00431,
+     "level_gap_quarter": "2030Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -961.8,
+     "effect_run": -967.81,
+     "effect_worst": 0.00406,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00256,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00036,
+     "effect_ours": -251.38,
+     "effect_run": -267.4,
+     "effect_worst": 0.00212,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00196,
+     "level_gap_quarter": "2032Q1",
+     "before_policy": 0.00075,
+     "effect_ours": -61.82,
+     "effect_run": -63.1,
+     "effect_worst": 0.00195,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00375,
+     "level_gap_quarter": "2030Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -511.86,
+     "effect_run": -517.71,
+     "effect_worst": 0.004,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00238,
+     "level_gap_quarter": "2031Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -261.3,
+     "effect_run": -279.4,
+     "effect_worst": 0.00182,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00196,
+     "level_gap_quarter": "2032Q1",
+     "before_policy": 0.00075,
+     "effect_ours": -69.96,
+     "effect_run": -74.6,
+     "effect_worst": 0.00195,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00375,
+     "level_gap_quarter": "2030Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -511.9,
+     "effect_run": -517.75,
+     "effect_worst": 0.00398,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00297,
+     "level_gap_quarter": "2034Q1",
+     "before_policy": 0.00036,
+     "effect_ours": -166.82,
+     "effect_run": -197.0,
+     "effect_worst": 0.00234,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00226,
+     "level_gap_quarter": "2033Q1",
+     "before_policy": 0.00075,
+     "effect_ours": -54.16,
+     "effect_run": -68.1,
+     "effect_worst": 0.00253,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.0023,
+     "level_gap_quarter": "2030Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -409.69,
+     "effect_run": -416.95,
+     "effect_worst": 0.00425,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Power Sector Subsidy": {
+    "GDP": {
+     "level_gap": 0.00175,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00036,
+     "effect_ours": -53.23,
+     "effect_run": -54.3,
+     "effect_worst": 0.00105,
+     "effect_worst_quarter": "2034Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00076,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -50.21,
+     "effect_run": -42.4,
+     "effect_worst": 0.00069,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00554,
+     "level_gap_quarter": "2034Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -280.96,
+     "effect_run": -283.51,
+     "effect_worst": 0.00271,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.0048,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00036,
+     "effect_ours": -163.73,
+     "effect_run": -7.5,
+     "effect_worst": 0.00579,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01098,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -51.84,
+     "effect_run": -61.8,
+     "effect_worst": 0.01122,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.01484,
+     "level_gap_quarter": "2034Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -409.75,
+     "effect_run": -398.47,
+     "effect_worst": 0.00981,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03332,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -114.52,
+     "effect_run": 1142.4,
+     "effect_worst": 0.03616,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.06548,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -85.21,
+     "effect_run": -359.8,
+     "effect_worst": 0.06165,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.05419,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -300.04,
+     "effect_run": -243.69,
+     "effect_worst": 0.04716,
+     "effect_worst_quarter": "2034Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.2608,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 30.4,
+     "effect_run": 8853.2,
+     "effect_worst": 0.35491,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.26549,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -71.19,
+     "effect_run": -4144.2,
+     "effect_worst": 0.21011,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.18682,
+     "level_gap_quarter": "2039Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -113.32,
+     "effect_run": -121.26,
+     "effect_worst": 0.21605,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00197,
+     "level_gap_quarter": "2040Q2",
+     "before_policy": 0.00036,
+     "effect_ours": -144.21,
+     "effect_run": -151.9,
+     "effect_worst": 0.00096,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00075,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -49.83,
+     "effect_run": -45.5,
+     "effect_worst": 0.00072,
+     "effect_worst_quarter": "2033Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00502,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -393.61,
+     "effect_run": -397.89,
+     "effect_worst": 0.00355,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00225,
+     "level_gap_quarter": "2036Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 3.68,
+     "effect_run": -11.7,
+     "effect_worst": 0.00132,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.0008,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -44.02,
+     "effect_run": -45.1,
+     "effect_worst": 0.00071,
+     "effect_worst_quarter": "2036Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00311,
+     "level_gap_quarter": "2033Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -213.59,
+     "effect_run": -217.85,
+     "effect_worst": 0.0036,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00185,
+     "level_gap_quarter": "2033Q3",
+     "before_policy": 0.00036,
+     "effect_ours": -151.91,
+     "effect_run": -127.5,
+     "effect_worst": 0.00144,
+     "effect_worst_quarter": "2037Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00231,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -66.6,
+     "effect_run": -59.3,
+     "effect_worst": 0.00268,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00533,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -378.36,
+     "effect_run": -381.62,
+     "effect_worst": 0.00276,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.0322,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -19.56,
+     "effect_run": 1159.1,
+     "effect_worst": 0.035,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.07331,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -58.34,
+     "effect_run": -409.1,
+     "effect_worst": 0.06844,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.04977,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -212.7,
+     "effect_run": -183.45,
+     "effect_worst": 0.04802,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   }
+  },
+  "printed_world_demand": {
+   "gvt_investment/Baseline": {
+    "GDP": {
+     "level_gap": 0.03396,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.01315,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.0019,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.01185,
+     "level_gap_quarter": "2037Q4",
+     "before_policy": 0.00162,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/GPI + Green Bonds": {
+    "GDP": {
+     "level_gap": 0.03329,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 269.07,
+     "effect_run": 205.1,
+     "effect_worst": 0.00281,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01278,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": 287.34,
+     "effect_run": 252.2,
+     "effect_worst": 0.0031,
+     "effect_worst_quarter": "2031Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00764,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -562.91,
+     "effect_run": -580.12,
+     "effect_worst": 0.00717,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/Green Power Subsidy": {
+    "GDP": {
+     "level_gap": 0.03376,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -255.0,
+     "effect_run": -252.9,
+     "effect_worst": 0.001,
+     "effect_worst_quarter": "2034Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01343,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -65.73,
+     "effect_run": -47.3,
+     "effect_worst": 0.00081,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00822,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -519.49,
+     "effect_run": -531.48,
+     "effect_worst": 0.00641,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03454,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 257.87,
+     "effect_run": 271.1,
+     "effect_worst": 0.00108,
+     "effect_worst_quarter": "2040Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01298,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -154.29,
+     "effect_run": -149.9,
+     "effect_worst": 0.00036,
+     "effect_worst_quarter": "2038Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.01729,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -426.42,
+     "effect_run": -426.08,
+     "effect_worst": 0.00271,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation": {
+    "GDP": {
+     "level_gap": 0.03393,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 181.96,
+     "effect_run": 186.4,
+     "effect_worst": 0.00076,
+     "effect_worst_quarter": "2033Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01323,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -107.35,
+     "effect_run": -104.2,
+     "effect_worst": 0.00022,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.01308,
+     "level_gap_quarter": "2038Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -216.46,
+     "effect_run": -216.57,
+     "effect_worst": 0.00062,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Both Regulations + Subsidies": {
+    "GDP": {
+     "level_gap": 0.03408,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -113.94,
+     "effect_run": -115.8,
+     "effect_worst": 0.00208,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01357,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -85.05,
+     "effect_run": -83.0,
+     "effect_worst": 0.00237,
+     "effect_worst_quarter": "2031Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.01078,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -957.34,
+     "effect_run": -967.81,
+     "effect_worst": 0.00623,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03388,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -250.78,
+     "effect_run": -267.4,
+     "effect_worst": 0.00233,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01331,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -63.04,
+     "effect_run": -63.1,
+     "effect_worst": 0.00209,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00838,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -508.06,
+     "effect_run": -517.71,
+     "effect_worst": 0.00603,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03409,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -261.23,
+     "effect_run": -279.4,
+     "effect_worst": 0.00202,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01336,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -71.31,
+     "effect_run": -74.6,
+     "effect_worst": 0.00209,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00842,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -508.11,
+     "effect_run": -517.75,
+     "effect_worst": 0.006,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.03419,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -164.45,
+     "effect_run": -197.0,
+     "effect_worst": 0.00253,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01328,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -54.05,
+     "effect_run": -68.1,
+     "effect_worst": 0.00266,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.008,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -403.85,
+     "effect_run": -416.95,
+     "effect_worst": 0.00652,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Power Sector Subsidy": {
+    "GDP": {
+     "level_gap": 0.0342,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -56.98,
+     "effect_run": -54.3,
+     "effect_worst": 0.00117,
+     "effect_worst_quarter": "2034Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01346,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -50.41,
+     "effect_run": -42.4,
+     "effect_worst": 0.00083,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.0108,
+     "level_gap_quarter": "2033Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -280.92,
+     "effect_run": -283.51,
+     "effect_worst": 0.00382,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.03857,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -162.47,
+     "effect_run": -7.5,
+     "effect_worst": 0.00593,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01447,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -52.27,
+     "effect_run": -61.8,
+     "effect_worst": 0.01128,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.018,
+     "level_gap_quarter": "2034Q2",
+     "before_policy": 0.00164,
+     "effect_ours": -403.93,
+     "effect_run": -398.47,
+     "effect_worst": 0.00828,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.06798,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -120.05,
+     "effect_run": 1142.4,
+     "effect_worst": 0.03629,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.0601,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00208,
+     "effect_ours": -86.61,
+     "effect_run": -359.8,
+     "effect_worst": 0.06171,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.0589,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -299.34,
+     "effect_run": -243.69,
+     "effect_worst": 0.04671,
+     "effect_worst_quarter": "2034Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.28733,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 24.83,
+     "effect_run": 8853.2,
+     "effect_worst": 0.35515,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.25657,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -71.3,
+     "effect_run": -4144.2,
+     "effect_worst": 0.2102,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.1928,
+     "level_gap_quarter": "2039Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -111.37,
+     "effect_run": -121.26,
+     "effect_worst": 0.2151,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03399,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -145.66,
+     "effect_run": -151.9,
+     "effect_worst": 0.00114,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.01331,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -50.42,
+     "effect_run": -45.5,
+     "effect_worst": 0.00086,
+     "effect_worst_quarter": "2033Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00897,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00164,
+     "effect_ours": -391.66,
+     "effect_run": -397.89,
+     "effect_worst": 0.00525,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.034,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": 3.53,
+     "effect_run": -11.7,
+     "effect_worst": 0.00143,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.01322,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -42.77,
+     "effect_run": -45.1,
+     "effect_worst": 0.00081,
+     "effect_worst_quarter": "2036Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00864,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -210.1,
+     "effect_run": -217.85,
+     "effect_worst": 0.00531,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03506,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -153.72,
+     "effect_run": -127.5,
+     "effect_worst": 0.00152,
+     "effect_worst_quarter": "2037Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.0136,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -67.41,
+     "effect_run": -59.3,
+     "effect_worst": 0.00284,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00944,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -376.51,
+     "effect_run": -381.62,
+     "effect_worst": 0.00444,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.06688,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00407,
+     "effect_ours": -22.68,
+     "effect_run": 1159.1,
+     "effect_worst": 0.03515,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.06762,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00208,
+     "effect_ours": -58.31,
+     "effect_run": -409.1,
+     "effect_worst": 0.06847,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.048,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00164,
+     "effect_ours": -209.45,
+     "effect_run": -183.45,
+     "effect_worst": 0.04846,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   }
+  },
+  "fitted_without_policy_levers": {
+   "gvt_investment/Baseline": {
+    "GDP": {
+     "level_gap": 0.00195,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00031,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00068,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00061,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.0048,
+     "level_gap_quarter": "2037Q4",
+     "before_policy": 0.00053,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/GPI + Green Bonds": {
+    "GDP": {
+     "level_gap": 0.00331,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00036,
+     "effect_ours": 263.12,
+     "effect_run": 205.1,
+     "effect_worst": 0.00264,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00268,
+     "level_gap_quarter": "2031Q3",
+     "before_policy": 0.00075,
+     "effect_ours": 283.04,
+     "effect_run": 252.2,
+     "effect_worst": 0.0029,
+     "effect_worst_quarter": "2031Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00152,
+     "level_gap_quarter": "2030Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -568.02,
+     "effect_run": -580.12,
+     "effect_worst": 0.00495,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/Green Power Subsidy": {
+    "GDP": {
+     "level_gap": 0.00202,
+     "level_gap_quarter": "2040Q3",
+     "before_policy": 0.00036,
+     "effect_ours": -253.66,
+     "effect_run": -252.9,
+     "effect_worst": 0.00072,
+     "effect_worst_quarter": "2036Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00084,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -63.11,
+     "effect_run": -47.3,
+     "effect_worst": 0.00066,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -521.26,
+     "effect_run": -531.48,
+     "effect_worst": 0.00464,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00321,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 140.29,
+     "effect_run": 271.1,
+     "effect_worst": 0.00497,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00466,
+     "level_gap_quarter": "2039Q2",
+     "before_policy": 0.00075,
+     "effect_ours": -71.97,
+     "effect_run": -149.9,
+     "effect_worst": 0.00442,
+     "effect_worst_quarter": "2039Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.24694,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -1.99,
+     "effect_run": -426.08,
+     "effect_worst": 0.20007,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation": {
+    "GDP": {
+     "level_gap": 0.00097,
+     "level_gap_quarter": "2032Q1",
+     "before_policy": 0.00036,
+     "effect_ours": 140.33,
+     "effect_run": 186.4,
+     "effect_worst": 0.00183,
+     "effect_worst_quarter": "2033Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00206,
+     "level_gap_quarter": "2039Q2",
+     "before_policy": 0.00075,
+     "effect_ours": -71.92,
+     "effect_run": -104.2,
+     "effect_worst": 0.00183,
+     "effect_worst_quarter": "2039Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.12965,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -1.92,
+     "effect_run": -216.57,
+     "effect_worst": 0.11703,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Both Regulations + Subsidies": {
+    "GDP": {
+     "level_gap": 0.00479,
+     "level_gap_quarter": "2030Q1",
+     "before_policy": 0.00036,
+     "effect_ours": 10.35,
+     "effect_run": -115.8,
+     "effect_worst": 0.0044,
+     "effect_worst_quarter": "2030Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00429,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00075,
+     "effect_ours": -12.48,
+     "effect_run": -83.0,
+     "effect_worst": 0.00433,
+     "effect_worst_quarter": "2029Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.37762,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -267.37,
+     "effect_run": -967.81,
+     "effect_worst": 0.26139,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00782,
+     "level_gap_quarter": "2037Q1",
+     "before_policy": 0.00036,
+     "effect_ours": 5.84,
+     "effect_run": -267.4,
+     "effect_worst": 0.00649,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00404,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00075,
+     "effect_ours": -12.05,
+     "effect_run": -63.1,
+     "effect_worst": 0.004,
+     "effect_worst_quarter": "2028Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.1167,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -271.62,
+     "effect_run": -517.71,
+     "effect_worst": 0.0999,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.0081,
+     "level_gap_quarter": "2036Q3",
+     "before_policy": 0.00036,
+     "effect_ours": 5.85,
+     "effect_run": -279.4,
+     "effect_worst": 0.00678,
+     "effect_worst_quarter": "2036Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00391,
+     "level_gap_quarter": "2031Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -12.04,
+     "effect_run": -74.6,
+     "effect_worst": 0.004,
+     "effect_worst_quarter": "2028Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.1163,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00077,
+     "effect_ours": -271.63,
+     "effect_run": -517.75,
+     "effect_worst": 0.09953,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.01096,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 151.16,
+     "effect_run": -197.0,
+     "effect_worst": 0.00918,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00391,
+     "level_gap_quarter": "2033Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -79.82,
+     "effect_run": -68.1,
+     "effect_worst": 0.00387,
+     "effect_worst_quarter": "2029Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.18161,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00077,
+     "effect_ours": 12.54,
+     "effect_run": -416.95,
+     "effect_worst": 0.15631,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Power Sector Subsidy": {
+    "GDP": {
+     "level_gap": 0.00175,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00036,
+     "effect_ours": -53.23,
+     "effect_run": -54.3,
+     "effect_worst": 0.00105,
+     "effect_worst_quarter": "2034Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00076,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -50.21,
+     "effect_run": -42.4,
+     "effect_worst": 0.00069,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00554,
+     "level_gap_quarter": "2034Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -280.96,
+     "effect_run": -283.51,
+     "effect_worst": 0.00271,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00614,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 149.83,
+     "effect_run": -7.5,
+     "effect_worst": 0.00565,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00635,
+     "level_gap_quarter": "2034Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -77.45,
+     "effect_run": -61.8,
+     "effect_worst": 0.00648,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.16555,
+     "level_gap_quarter": "2035Q1",
+     "before_policy": 0.00077,
+     "effect_ours": 9.13,
+     "effect_run": -398.47,
+     "effect_worst": 0.14498,
+     "effect_worst_quarter": "2035Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03232,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -41.78,
+     "effect_run": 1142.4,
+     "effect_worst": 0.03513,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.06672,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -39.98,
+     "effect_run": -359.8,
+     "effect_worst": 0.06276,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.04442,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -282.71,
+     "effect_run": -243.69,
+     "effect_worst": 0.0391,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.25783,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 132.87,
+     "effect_run": 8853.2,
+     "effect_worst": 0.35089,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.26534,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -67.81,
+     "effect_run": -4144.2,
+     "effect_worst": 0.20915,
+     "effect_worst_quarter": "2034Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.20068,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -14.32,
+     "effect_run": -121.26,
+     "effect_worst": 0.17925,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00486,
+     "level_gap_quarter": "2037Q1",
+     "before_policy": 0.00036,
+     "effect_ours": -27.76,
+     "effect_run": -151.9,
+     "effect_worst": 0.00355,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00402,
+     "level_gap_quarter": "2033Q1",
+     "before_policy": 0.00075,
+     "effect_ours": -30.6,
+     "effect_run": -45.5,
+     "effect_worst": 0.00376,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.05966,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -280.67,
+     "effect_run": -397.89,
+     "effect_worst": 0.05451,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00731,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 142.54,
+     "effect_run": -11.7,
+     "effect_worst": 0.00557,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00507,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00075,
+     "effect_ours": -70.29,
+     "effect_run": -45.1,
+     "effect_worst": 0.00502,
+     "effect_worst_quarter": "2035Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.10078,
+     "level_gap_quarter": "2036Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -1.79,
+     "effect_run": -217.85,
+     "effect_worst": 0.09519,
+     "effect_worst_quarter": "2036Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.004,
+     "level_gap_quarter": "2036Q4",
+     "before_policy": 0.00036,
+     "effect_ours": -22.01,
+     "effect_run": -127.5,
+     "effect_worst": 0.00306,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00235,
+     "level_gap_quarter": "2035Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -25.89,
+     "effect_run": -59.3,
+     "effect_worst": 0.00236,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.05103,
+     "level_gap_quarter": "2033Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -280.74,
+     "effect_run": -381.62,
+     "effect_worst": 0.04713,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.02863,
+     "level_gap_quarter": "2036Q4",
+     "before_policy": 0.00036,
+     "effect_ours": 140.13,
+     "effect_run": 1159.1,
+     "effect_worst": 0.03098,
+     "effect_worst_quarter": "2036Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.07423,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00075,
+     "effect_ours": -70.92,
+     "effect_run": -409.1,
+     "effect_worst": 0.06929,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.09244,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -3.51,
+     "effect_run": -183.45,
+     "effect_worst": 0.08696,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   }
+  }
+ },
+ "diagnosis": {
+  "what": "The same solves (fitted world demand) with the named equations read from the run. They show which equation a gap comes from. They are not results of the model.",
+  "illiquidity": {
+   "gvt_investment/Baseline": {
+    "GDP": {
+     "level_gap": 0.00185,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00032,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00061,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00059,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00085,
+     "level_gap_quarter": "2037Q4",
+     "before_policy": 0.00055,
+     "effect_ours": 0.0,
+     "effect_run": 0.0,
+     "effect_worst": 0.0,
+     "effect_worst_quarter": "2027Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/GPI + Green Bonds": {
+    "GDP": {
+     "level_gap": 0.00226,
+     "level_gap_quarter": "2040Q3",
+     "before_policy": 0.00038,
+     "effect_ours": 217.68,
+     "effect_run": 205.1,
+     "effect_worst": 0.00084,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": 249.4,
+     "effect_run": 252.2,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -579.11,
+     "effect_run": -580.12,
+     "effect_worst": 0.00066,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "gvt_investment/Green Power Subsidy": {
+    "GDP": {
+     "level_gap": 0.00208,
+     "level_gap_quarter": "2040Q3",
+     "before_policy": 0.00038,
+     "effect_ours": -244.18,
+     "effect_run": -252.9,
+     "effect_worst": 0.00067,
+     "effect_worst_quarter": "2039Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -50.46,
+     "effect_run": -47.3,
+     "effect_worst": 0.00019,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -530.02,
+     "effect_run": -531.48,
+     "effect_worst": 0.00076,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00209,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00038,
+     "effect_ours": 281.21,
+     "effect_run": 271.1,
+     "effect_worst": 0.00086,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -153.34,
+     "effect_run": -149.9,
+     "effect_worst": 0.00021,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00133,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -426.56,
+     "effect_run": -426.08,
+     "effect_worst": 0.00065,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "housing_regulation/Housing Regulation": {
+    "GDP": {
+     "level_gap": 0.00214,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00038,
+     "effect_ours": 194.99,
+     "effect_run": 186.4,
+     "effect_worst": 0.00085,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -107.41,
+     "effect_run": -104.2,
+     "effect_worst": 0.00019,
+     "effect_worst_quarter": "2031Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00095,
+     "level_gap_quarter": "2038Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -216.84,
+     "effect_run": -216.57,
+     "effect_worst": 0.00033,
+     "effect_worst_quarter": "2039Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Both Regulations + Subsidies": {
+    "GDP": {
+     "level_gap": 0.00219,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00038,
+     "effect_ours": -104.08,
+     "effect_run": -115.8,
+     "effect_worst": 0.00078,
+     "effect_worst_quarter": "2034Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -85.92,
+     "effect_run": -83.0,
+     "effect_worst": 0.0002,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -966.51,
+     "effect_run": -967.81,
+     "effect_worst": 0.0007,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "mixed/mutual_trust/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00217,
+     "level_gap_quarter": "2040Q2",
+     "before_policy": 0.00038,
+     "effect_ours": -257.83,
+     "effect_run": -267.4,
+     "effect_worst": 0.00079,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -66.01,
+     "effect_run": -63.1,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2027Q2"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -516.43,
+     "effect_run": -517.71,
+     "effect_worst": 0.00069,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00193,
+     "level_gap_quarter": "2040Q2",
+     "before_policy": 0.00038,
+     "effect_ours": -271.83,
+     "effect_run": -279.4,
+     "effect_worst": 0.00084,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -77.67,
+     "effect_run": -74.6,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2027Q2"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -516.49,
+     "effect_run": -517.75,
+     "effect_worst": 0.00065,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00202,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00038,
+     "effect_ours": -190.93,
+     "effect_run": -197.0,
+     "effect_worst": 0.00083,
+     "effect_worst_quarter": "2038Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -71.53,
+     "effect_run": -68.1,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2028Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -416.08,
+     "effect_run": -416.95,
+     "effect_worst": 0.00057,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/false_confidence/Power Sector Subsidy": {
+    "GDP": {
+     "level_gap": 0.00204,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00038,
+     "effect_ours": -46.77,
+     "effect_run": -54.3,
+     "effect_worst": 0.00089,
+     "effect_worst_quarter": "2034Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -45.64,
+     "effect_run": -42.4,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2031Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -282.59,
+     "effect_run": -283.51,
+     "effect_worst": 0.00065,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00469,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00038,
+     "effect_ours": -167.08,
+     "effect_run": -7.5,
+     "effect_worst": 0.00576,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01013,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -51.45,
+     "effect_run": -61.8,
+     "effect_worst": 0.01036,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.0141,
+     "level_gap_quarter": "2034Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -415.98,
+     "effect_run": -398.47,
+     "effect_worst": 0.01169,
+     "effect_worst_quarter": "2034Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.03314,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00038,
+     "effect_ours": -105.85,
+     "effect_run": 1142.4,
+     "effect_worst": 0.03598,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.06547,
+     "level_gap_quarter": "2032Q3",
+     "before_policy": 0.00073,
+     "effect_ours": -76.44,
+     "effect_run": -359.8,
+     "effect_worst": 0.06161,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.05243,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -304.31,
+     "effect_run": -243.69,
+     "effect_worst": 0.04847,
+     "effect_worst_quarter": "2034Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.26069,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00038,
+     "effect_ours": 33.38,
+     "effect_run": 8853.2,
+     "effect_worst": 0.35477,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.26528,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -66.71,
+     "effect_run": -4144.2,
+     "effect_worst": 0.21007,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.18613,
+     "level_gap_quarter": "2039Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -116.87,
+     "effect_run": -121.26,
+     "effect_worst": 0.21784,
+     "effect_worst_quarter": "2039Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.0021,
+     "level_gap_quarter": "2040Q2",
+     "before_policy": 0.00038,
+     "effect_ours": -143.32,
+     "effect_run": -151.9,
+     "effect_worst": 0.00072,
+     "effect_worst_quarter": "2035Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.00073,
+     "level_gap_quarter": "2025Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -48.75,
+     "effect_run": -45.5,
+     "effect_worst": 0.00019,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -396.64,
+     "effect_run": -397.89,
+     "effect_worst": 0.00071,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/poor_credibility/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00212,
+     "level_gap_quarter": "2040Q1",
+     "before_policy": 0.00038,
+     "effect_ours": -4.53,
+     "effect_run": -11.7,
+     "effect_worst": 0.00087,
+     "effect_worst_quarter": "2038Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.00074,
+     "level_gap_quarter": "2028Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -48.5,
+     "effect_run": -45.1,
+     "effect_worst": 0.00018,
+     "effect_worst_quarter": "2030Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00077,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00077,
+     "effect_ours": -217.42,
+     "effect_run": -217.85,
+     "effect_worst": 0.00051,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00191,
+     "level_gap_quarter": "2033Q3",
+     "before_policy": 0.00038,
+     "effect_ours": -143.02,
+     "effect_run": -127.5,
+     "effect_worst": 0.00122,
+     "effect_worst_quarter": "2033Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00207,
+     "level_gap_quarter": "2032Q1",
+     "before_policy": 0.00073,
+     "effect_ours": -58.16,
+     "effect_run": -59.3,
+     "effect_worst": 0.00235,
+     "effect_worst_quarter": "2032Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00279,
+     "level_gap_quarter": "2032Q1",
+     "before_policy": 0.00077,
+     "effect_ours": -382.02,
+     "effect_run": -381.62,
+     "effect_worst": 0.00268,
+     "effect_worst_quarter": "2032Q1"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.03203,
+     "level_gap_quarter": "2040Q4",
+     "before_policy": 0.00038,
+     "effect_ours": -14.28,
+     "effect_run": 1159.1,
+     "effect_worst": 0.03483,
+     "effect_worst_quarter": "2040Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.07326,
+     "level_gap_quarter": "2032Q4",
+     "before_policy": 0.00073,
+     "effect_ours": -52.81,
+     "effect_run": -409.1,
+     "effect_worst": 0.06837,
+     "effect_worst_quarter": "2032Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.05208,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00077,
+     "effect_ours": -215.69,
+     "effect_run": -183.45,
+     "effect_worst": 0.0481,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "sum_of_net_lending": true
+   }
+  },
+  "shortage": {
+   "power_sector_regulation/mutual_trust/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00101,
+     "level_gap_quarter": "2034Q4",
+     "before_policy": 0.00066,
+     "effect_ours": -52.99,
+     "effect_run": -7.5,
+     "effect_worst": 0.00174,
+     "effect_worst_quarter": "2040Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00099,
+     "level_gap_quarter": "2037Q1",
+     "before_policy": 0.00074,
+     "effect_ours": -43.24,
+     "effect_run": -61.8,
+     "effect_worst": 0.00147,
+     "effect_worst_quarter": "2032Q2"
+    },
+    "EMIS": {
+     "level_gap": 0.0013,
+     "level_gap_quarter": "2030Q4",
+     "before_policy": 0.00059,
+     "effect_ours": -388.35,
+     "effect_run": -398.47,
+     "effect_worst": 0.00496,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.01216,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00066,
+     "effect_ours": 8735.54,
+     "effect_run": 8853.2,
+     "effect_worst": 0.01301,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "GDP_R": {
+     "level_gap": 0.01179,
+     "level_gap_quarter": "2035Q3",
+     "before_policy": 0.00074,
+     "effect_ours": -4162.97,
+     "effect_run": -4144.2,
+     "effect_worst": 0.0096,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00766,
+     "level_gap_quarter": "2036Q3",
+     "before_policy": 0.00059,
+     "effect_ours": -120.32,
+     "effect_run": -121.26,
+     "effect_worst": 0.00493,
+     "effect_worst_quarter": "2035Q3"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/no_forward_guidance/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00101,
+     "level_gap_quarter": "2037Q2",
+     "before_policy": 0.00066,
+     "effect_ours": 1064.78,
+     "effect_run": 1142.4,
+     "effect_worst": 0.00236,
+     "effect_worst_quarter": "2037Q2"
+    },
+    "GDP_R": {
+     "level_gap": 0.00088,
+     "level_gap_quarter": "2034Q3",
+     "before_policy": 0.00074,
+     "effect_ours": -365.63,
+     "effect_run": -359.8,
+     "effect_worst": 0.0009,
+     "effect_worst_quarter": "2037Q3"
+    },
+    "EMIS": {
+     "level_gap": 0.00088,
+     "level_gap_quarter": "2031Q2",
+     "before_policy": 0.00059,
+     "effect_ours": -233.01,
+     "effect_run": -243.69,
+     "effect_worst": 0.00495,
+     "effect_worst_quarter": "2036Q4"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban": {
+    "GDP": {
+     "level_gap": 0.00256,
+     "level_gap_quarter": "2033Q1",
+     "before_policy": 0.00066,
+     "effect_ours": 1109.95,
+     "effect_run": 1159.1,
+     "effect_worst": 0.00188,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "GDP_R": {
+     "level_gap": 0.0024,
+     "level_gap_quarter": "2033Q1",
+     "before_policy": 0.00074,
+     "effect_ours": -397.88,
+     "effect_run": -409.1,
+     "effect_worst": 0.00251,
+     "effect_worst_quarter": "2033Q1"
+    },
+    "EMIS": {
+     "level_gap": 0.00385,
+     "level_gap_quarter": "2035Q2",
+     "before_policy": 0.00059,
+     "effect_ours": -173.29,
+     "effect_run": -183.45,
+     "effect_worst": 0.00721,
+     "effect_worst_quarter": "2035Q2"
+    },
+    "sum_of_net_lending": true
+   },
+   "power_sector_regulation/unexpected_enforcement/Fossil Fuel Ban + Subsidy": {
+    "GDP": {
+     "level_gap": 0.00066,
+     "level_gap_quarter": "2026Q1",
+     "before_policy": 0.00066,
+     "effect_ours": -193.41,
+     "effect_run": -127.5,
+     "effect_worst": 0.00212,
+     "effect_worst_quarter": "2038Q4"
+    },
+    "GDP_R": {
+     "level_gap": 0.00074,
+     "level_gap_quarter": "2023Q4",
+     "before_policy": 0.00074,
+     "effect_ours": -56.04,
+     "effect_run": -59.3,
+     "effect_worst": 0.00059,
+     "effect_worst_quarter": "2030Q4"
+    },
+    "EMIS": {
+     "level_gap": 0.00174,
+     "level_gap_quarter": "2032Q2",
+     "before_policy": 0.00059,
+     "effect_ours": -371.03,
+     "effect_run": -381.62,
+     "effect_worst": 0.00496,
+     "effect_worst_quarter": "2037Q4"
+    },
+    "sum_of_net_lending": true
+   }
+  }
+ }
+}
