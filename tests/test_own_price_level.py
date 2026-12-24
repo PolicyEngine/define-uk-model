@@ -116,24 +116,24 @@ def test_the_columns_are_solved_with_the_producer_price_of_the_same_quarter():
         for name, eq in solved.items():
             again = eq.func(path[t], path[t - 1])
             assert again == pytest.approx(path[t][name], rel=1e-8, abs=1e-6), (name, t)
-    # Not the run's price level: ours is up to 0.58% off it.
+    # Not the run's price level: ours is up to 0.12% off it.
     gap = max(abs(path[t]["P_P"] / ref[t]["P_P"] - 1) for t in _SIM)
-    assert gap == pytest.approx(0.0058, abs=1e-4)
+    assert gap == pytest.approx(0.00125, abs=1e-4)
 
 
 def test_what_reading_the_runs_prices_was_worth():
     """The committed measurement at the headline solve: reading the run's
-    prices is worth under 0.01 points on either GDP gap. It is worth 0.2
-    points on emissions, in the other direction. With the printed
+    prices is worth under 0.01 points on either GDP gap and 0.06 points on
+    emissions, where it flatters the fit. With the printed
     world-demand factor it had flattered the emissions gap by 0.7 points
     when the change was made (7.05% to 7.77%, before world price growth at
     full precision; VALIDATION.md)."""
     results = json.loads((ROOT / "validation" / "cleanroom_results.json").read_text())
     ours = results["solves"]["fitted_world_demand"]
     runs = results["run_price_level_read"]["solves"]["all_three"]
-    assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00297, 0.00295)
-    assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00562, 0.00564)
-    assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.0875, 0.08978)
+    assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00195, 0.00195)
+    assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00068, 0.00068)
+    assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.0048, 0.00423)
 
 
 def _reads(eq, path):

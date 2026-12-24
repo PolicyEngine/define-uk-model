@@ -324,7 +324,8 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     250. The transition is explained: it is the policy files' own 2022Q4
     mark-up (test_producer_price.py), which this test leaves out. With world
     price growth at full precision (same day): real GDP -1.11 / -0.89 in
-    2026, -67 / -63 over 2027-2040, nominal 185 / 258. The two limits lost
+    2026, -67 / -63 over 2027-2040, nominal 185 / 258. With the run's
+    generation costs (same day): -66 / -63 and 184 / 258. The two limits lost
     with the lagged mark-up hold again (the next two tests).
     """
     from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
@@ -354,7 +355,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     want = {  # hold: (real 2026, real 2040Q4, real 2027-40 sum, nominal 2026,
         #          band of real 2026 / observed, nominal 2026 / observed,
         #          raw, scaled)
-        (): (-1.1090, -0.9664, -66.52, 0.5557, (0.95, 1.0), 2.223, 0.22, 1.337),
+        (): (-1.1085, -0.9874, -66.45, 0.5561, (0.95, 1.0), 2.225, 0.233, 1.342),
         UNDIAGNOSED: (-0.8893, -1.1955, -62.54, 1.0827, (0.7, 0.95), 4.331,
                       -0.58, 1.596),
     }
@@ -396,7 +397,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
         # A building price effect: far more than the 20.5 the published
         # range allows for in the multiplier's numerator.
         assert nominal_sums[-1] > 100
-    assert nominal_sums == pytest.approx([184.7, 257.8], abs=0.5)
+    assert nominal_sums == pytest.approx([183.9, 257.8], abs=0.5)
 
 
 @requires_cached_run

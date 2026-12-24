@@ -476,26 +476,35 @@ DIVERGENT: dict[str, str] = {}
 # Registered 24 December 2026. Until then these were listed as not evaluable,
 # although only their input delta_KPS is missing from the CSVs, and Eq. (130)
 # makes that a constant (_load sets it to the tabulated 0.01227).
-_COST = "form not known, none searched for: worst Baseline miss "
-_RATE = "one constant rate as printed; the run depreciates fossil capital at " \
-        "its own moving rate delta_KPSFF (tests/test_residual_diagnosis.py)"
 DIVERGENT.update({
-    "COST_PSNFF": "Eq. (78): " + _COST + "36%",
-    "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
-                 "run takes the 2040Q4 emissions gap from 8.9% to 0.3%",
-    "K_PSFFR": "Eq. (127): the cause is the manual's single depreciation "
-               "rate, 0.01227 a quarter. The run's fossil rate delta_KPSFF "
-               "starts at 0.01227, peaks at 0.0554 and ends at 0.0382 in the "
-               "Baseline, and differs by scenario. With it the equation "
-               "reproduces, except in the combined-policy file, where the "
-               "run scraps the fossil stock to zero in 2032Q1 (so do seven "
-               "other fossil-ban files of the 30). The equation for that rate is not in the manual: "
-               "an open question for the authors. Reading the rate from the "
-               "run was tried once and not adopted, because it is an outcome "
-               "of the run (VALIDATION.md, 2026-12-24)",
-    "DSR_PS": "Eq. (137): " + _RATE,
-    "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
+    "ILLIQ_PS": "Eq. (136): one constant rate as printed; the run "
+                "depreciates fossil capital at its own moving rate "
+                "delta_KPSFF, and that does not explain all of it",
 })
+ORACLE_FORMS["COST_PSNFF"] = (
+    ALL_FILES,
+    "Eq. (78) shared by the non-fossil share of generating capital, not of "
+    "generation (tests/test_generation_cost.py).",
+    _registered("COST_PSNFF"),
+)
+ORACLE_FORMS["COST_PSFF"] = (
+    ALL_FILES,
+    "Eq. (79) with the non-fossil capital share and the fossil rate on "
+    "non-fossil capital (tests/test_generation_cost.py).",
+    _registered("COST_PSFF"),
+)
+ORACLE_FORMS["K_PSFFR"] = (
+    ALL_FILES,
+    "Eq. (127) at the fossil rate delta_KPSFF, and zero from the quarter the "
+    "fossil capital ban binds.",
+    lambda s, l, t, f: EMPIRICAL_FORMS["K_PSFFR"][1](
+        {**s, "FF_BAN": float(f == _BAN_FILE and t >= _BAN_FROM)}, l),
+)
+ORACLE_FORMS["DSR_PS"] = (
+    ALL_FILES,
+    "Eq. (137) with fossil capital depreciated at delta_KPSFF.",
+    _registered("DSR_PS"),
+)
 ORACLE_FORMS["P_P"] = (
     ALL_FILES,
     "Timing. Eq. (49) reads the mark-up at t; the oracle reads it at t-1, "
@@ -835,31 +844,25 @@ def _baseline_gap(variable, reference=None):
 
 
 @requires_cached_run
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="milestone 2, nominal half (issue #17): the whole-model solve is "
-    "within 0.297% of the oracle on nominal GDP (worst in 2040Q4), not "
-    "within the 2e-3 printing tolerance. It was within 0.178% while world "
-    "prices compounded the printed 4-figure growth rate")
 def test_baseline_gdp_path_matches_oracle():
     """The nominal half of the milestone-2 gate: ``solve_path`` over
     2023Q1-2040Q4 on the S1 baseline, empirical forms, Baseline-run
-    alpha_PP, nominal GDP within TOL. It passed at 0.178% while world
-    prices compounded the printed 4-figure growth rate. At full precision,
-    adopted for its derivation, it is 0.297%, so that pass rested on the
-    rounding. With the printed world-demand factor 1.007 the gap is 3.31%.
-    Issue #17 asks for real GDP as well, so milestone 2 is not met: see the
-    next test."""
+    alpha_PP, nominal GDP within TOL. An internal check, not a held-out pass:
+    the forms come from the run it is compared with. It is not a claim that
+    milestone 2 is met.
+
+    0.195% against 0.2%, so the margin is thin. It holds only with the
+    world-demand factor fitted to the run (with the printed 1.007 the gap is
+    3.40%). It was a strict expected failure at 0.297% until the run's
+    generation costs went in (2026-12-24)."""
     assert _baseline_gap("GDP") < TOL
 
 
 @requires_cached_run
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError,
-    reason="milestone 2, real half (issue #17, item 4): the whole-model "
-    "solve is within 0.562% of the oracle on real GDP (worst in 2039Q2), not "
-    "within the 2e-3 printing tolerance")
 def test_baseline_real_gdp_path_matches_oracle():
+    """The real half (issue #17, item 4): 0.068%, 0.562% before the run's
+    generation costs. With the printed world-demand factor, 1.32%. Not a claim that
+    milestone 2 is met."""
     assert _baseline_gap("GDP_R") < TOL
 
 

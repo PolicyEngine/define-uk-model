@@ -51,12 +51,21 @@ def _alpha_pp() -> float:
     return float(dict(zip((h.strip() for h in head), row))["alpha_PPLR"])
 
 
-def registry(fitted_world_demand: bool, lagged_markup: bool = True):
+# Eqs. (78), (79), (127) and (137): the forms of 2026-12-24 that the solves
+# "as it stood" below must not have.
+GENERATION_COSTS = ("COST_PSNFF", "COST_PSFF", "K_PSFFR", "DSR_PS")
+
+
+def registry(fitted_world_demand: bool, lagged_markup: bool = True,
+             generation_costs: bool = True):
     """Empirical forms; Eq. (372) at the fitted or at the printed factor;
-    Eq. (49) with the mark-up lagged or as the manual prints it."""
+    Eq. (49) with the mark-up lagged or as the manual prints it; the
+    generation costs and fossil depreciation as the run has them or as the
+    manual prints them."""
     reg = build_registry("empirical")
     printed = (() if fitted_world_demand else ("ROW_DR",)) + (
-        () if lagged_markup else ("P_P",))
+        () if lagged_markup else ("P_P",)) + (
+        () if generation_costs else GENERATION_COSTS)
     for eq in build_registry():
         if eq.name in printed:
             reg.replace(eq)
@@ -92,14 +101,14 @@ def measure() -> dict:
     # measurement fixed in advance by
     # validation/growth_parameter_candidates.json, which was made on it.
     solves = {
-        name: gaps(solve_path(registry(fitted, lagged), ref, max_iter=5000,
+        name: gaps(solve_path(registry(fitted, lagged, costs), ref, max_iter=5000,
                               overrides={"alpha_PP": alpha, **extra}), ref)
-        for name, fitted, lagged, extra in (
-            ("fitted_world_demand", True, True, {}),
-            ("printed_world_demand", False, True, {}),
-            ("printed_world_prices", True, True, printed_rate),
-            ("printed_markup", True, False, {**given, **printed_rate}),
-            ("printed_markup_fitted_prices", True, False,
+        for name, fitted, lagged, costs, extra in (
+            ("fitted_world_demand", True, True, True, {}),
+            ("printed_world_demand", False, True, True, {}),
+            ("printed_world_prices", True, True, False, printed_rate),
+            ("printed_markup", True, False, False, {**given, **printed_rate}),
+            ("printed_markup_fitted_prices", True, False, False,
              {**given, "ROW_Pg": price}))}
     p_p = [r["P_P"] for r in ref]
     forms = registry(True)

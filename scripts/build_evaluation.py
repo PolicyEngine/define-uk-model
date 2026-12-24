@@ -85,7 +85,8 @@ def _check(id_, value, unit, benchmark, path, test, note) -> dict:
 
 
 def _met(gap: dict, limit: float) -> str:
-    return "met" if gap["max_abs_gap"] < limit else "not met"
+    return ("inside on this internal check" if gap["max_abs_gap"] < limit
+            else "outside")
 
 
 def build() -> dict:
@@ -162,7 +163,8 @@ def build() -> dict:
         "world-demand factor. ")
     for id_, solve, how in (
             ("cleanroom_gdp_gap_fitted", fitted,
-             f"World demand grows by the fitted factor {factor['fitted']}."),
+             f"World demand grows by the fitted factor {factor['fitted']}. "
+             "Milestone not claimed: outside with the manual's factor."),
             ("cleanroom_gdp_gap_unfitted", printed,
              "World demand grows by the manual's printed factor "
              f"{factor['printed']}; no fitted factor.")):
@@ -181,8 +183,8 @@ def build() -> dict:
         f"Largest absolute gap in emissions over {clean['quarters']} (in "
         f"{e['worst_quarter']}), fitted world demand; "
         f"{e['cumulative_gap_2027_2040']:+} summed over 2027-2040. With the "
-        f"printed factor it is {printed['EMIS']['max_abs_gap']}: the "
-        f"fitted factor does not bring every series closer. {reads}{INTERNAL}"))
+        f"printed factor it is {printed['EMIS']['max_abs_gap']}. "
+        f"{reads}{INTERNAL}"))
     checks.append(_check(
         "world_demand_factor", factor["fitted"], "quarterly growth factor",
         _no_benchmark(None),

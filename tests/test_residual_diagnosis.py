@@ -1,15 +1,13 @@
 """What carries the clean-room model's remaining misses (24 December 2026).
 
 Diagnosis only, from the cached CSVs and the manual. Nothing here changes an
-equation or feeds the default solve. The GDP gap of these counterfactuals is
-not measured here. The variant with two depreciation rates was measured once
+equation or feeds the default solve. The variant with two depreciation rates was measured once
 on draft PR #41 (8694c8e), and the decision not to adopt it was made after
 seeing that result (VALIDATION.md, 2026-12-24).
 """
 
 import pytest
 
-from define_uk.model.registry import Equation
 from define_uk.model.sectors import build_registry
 from test_full_model import _SIM, _cum_emissions_gap, _overrides, _ref
 from test_oracle import _BASELINE_FILE, _load, requires_cached_run
@@ -69,8 +67,8 @@ def test_the_technology_cost_equations_do_not_reproduce():
     (fossil) in the Baseline. At the run's own fossil rate the fossil miss is
     91%, so depreciation is not the cause. By the manual the two add up to
     COST_PS plus depreciation; in the run they exceed that by 22.2 in 2040Q4.
-    The run's form is not known; none was searched for. Both are in
-    test_oracle.DIVERGENT."""
+    The forms the run does follow were found later the same day
+    (tests/test_generation_cost.py)."""
     data = _load(_BASELINE_FILE)
     eqs = {e.name: e.func for e in build_registry()}
     assert _one_step(eqs["COST_PSNFF"], "COST_PSNFF", data) == pytest.approx(0.36, abs=0.01)
@@ -84,50 +82,56 @@ def test_the_technology_cost_equations_do_not_reproduce():
 
 
 @requires_cached_run
-def test_fossil_cost_carries_the_emissions_gap(base):
-    """Fossil cost sets the fossil profit rate, which steers new investment
-    to non-fossil plant (Eq. (99)). Ours stays near -0.04 where the run's
-    falls to -0.83, so our split ends at 0.80 against 1.00. With fossil cost
-    alone read from the run, 2040Q4 emissions go from 8.9% high to 0.3%
-    (9.2% to 0.7% before the lagged mark-up of 2026-12-24).
-    The depreciation split alone only takes them to 7.6%; it corrects the
-    fossil capital stock (166% too high to 57%)."""
-    def emissions(path):
-        return path[-1]["EMIS"] / base[-1]["EMIS"] - 1
+def test_generation_costs_carried_the_emissions_gap(base):
+    """What each part of the change of 2026-12-24 does, by putting the
+    manual's equations back. Fossil cost sets the fossil profit rate, which
+    steers new investment to non-fossil plant (Eq. (99)). With Eqs. (78)-(79)
+    as printed our split ends at 0.81 against 1.00 and emissions are 9.1%
+    high. The depreciation rate alone is worth little, and made emissions
+    slightly worse (8.75% with neither)."""
+    manual = {e.name: e for e in build_registry()}
+    want = {  # put back: largest gap in GDP, GDP_R, EMIS (%), final split
+        (): (0.195, 0.068, 0.480, 1.000),
+        ("COST_PSNFF", "COST_PSFF"): (0.304, 0.569, 9.105, 0.812),
+        ("K_PSFFR", "DSR_PS"): (0.187, 0.118, 1.180, 0.999),
+        ("COST_PSNFF", "COST_PSFF", "K_PSFFR", "DSR_PS"):
+            (0.297, 0.562, 8.750, 0.798)}
+    for names, (gdp, real, emis, split) in want.items():
+        reg = build_registry("empirical")
+        for name in names:
+            reg.replace(manual[name])
+        path = _solve(base, reg)
+        for v, gap in (("GDP", gdp), ("GDP_R", real), ("EMIS", emis)):
+            worst = max(abs(path[t][v] / base[t][v] - 1) for t in _SIM)
+            assert 100 * worst == pytest.approx(gap, abs=0.005), (names, v)
+        assert path[-1]["prop_NFF"] == pytest.approx(split, abs=0.001), names
 
-    cost = _solve(base, COST_PSFF=_col(base, "COST_PSFF"))
-    assert cost[-1]["prop_NFF"] == pytest.approx(0.995, abs=0.003)
-    assert emissions(cost) == pytest.approx(0.0029, abs=0.001)
-    assert _cum_emissions_gap(cost, base) == pytest.approx(0.0066, abs=0.002)
 
-    reg = build_registry("empirical")
-    old = next(e for e in reg if e.name == "K_PSFFR")
-    reg.replace(Equation("K_PSFFR", old.manual_ref, old.kind, lambda s, l: (
-        1 - s["delta_KPSFF"]) * l["K_PSFFR"] + s["GCF_PSFFR"]))
-    split = _solve(base, reg)
-    assert emissions(split) == pytest.approx(0.076, abs=0.002)
-    excess = [p[-1]["K_PSFFR"] / base[-1]["K_PSFFR"] - 1
-              for p in (_solve(base), split)]
-    assert excess == pytest.approx([1.66, 0.57], abs=0.02)
+@requires_cached_run
+def test_reading_the_runs_fossil_cost_no_longer_adds_anything(base):
+    """The block is closed: the run's own column in place of our solved one
+    moves 2040Q4 emissions by less than 0.01 points."""
+    ours, theirs = _solve(base), _solve(base, COST_PSFF=_col(base, "COST_PSFF"))
+    assert theirs[-1]["EMIS"] / ours[-1]["EMIS"] - 1 == pytest.approx(0, abs=1e-4)
 
 
 @requires_cached_run
 def test_what_carries_the_price_level_gap_under_gpi(base, gpi):
-    """The price level in 2040Q4 under green public investment: -1.42% here
+    """The price level in 2040Q4 under green public investment: -0.81% here
     against -0.33% in the cached run. Added in this order (the parts depend
     on the order):
 
-    -1.42  as solved
-    -0.84  the cached GPI file's alpha_PP = 0.2762 (issue #20): the cached
+    -0.81  as solved
+    -0.24  the cached GPI file's alpha_PP = 0.2762 (issue #20): the cached
            delta contains a parameter change that raises prices by 0.6%
-    -0.76  the subsidy removed, as in the cached GPI file
-    -0.19  each solve on its own cached investment split prop_NFF
+    -0.20  the subsidy removed, as in the cached GPI file
+    -0.20  each solve on its own cached investment split prop_NFF
 
-    So, by our own model's estimate of that effect, just over half is not
-    a model error but the cached delta's own confound. Most of the rest is the investment split, that is, fossil
-    cost (above): our Baseline keeps fossil plant to displace in 2040, so
-    our electricity price is still 23% lower under GPI where the run's is
-    back at its Baseline. The last step overshoots by 0.14 points."""
+    So, by our own model's estimate of that effect, all of the difference
+    is the cached delta's own confound, and it overshoots by 0.13 points.
+    Until the run's generation costs (2026-12-24) the steps were -1.42,
+    -0.84, -0.76 and -0.19: the investment split carried 0.57 points and
+    now carries none."""
     spend = {"SPEND_GVTPS": _col(gpi, "SPEND_GVTPS")}
     alpha = {**spend, "alpha_PP": 0.2762}
     both = {**alpha, "SUBS_PS": _col(gpi, "SUBS_PS")}
@@ -140,4 +144,4 @@ def test_what_carries_the_price_level_gap_under_gpi(base, gpi):
 
     assert 100 * (gpi[-1]["P"] / base[-1]["P"] - 1) == pytest.approx(-0.33, abs=0.01)
     steps = [effect(spend), effect(alpha), effect(both), effect(both, True)]
-    assert steps == pytest.approx([-1.42, -0.84, -0.76, -0.19], abs=0.02)
+    assert steps == pytest.approx([-0.81, -0.24, -0.20, -0.20], abs=0.02)

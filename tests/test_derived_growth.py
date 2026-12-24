@@ -87,7 +87,8 @@ def test_the_one_measurement_is_reported_as_it_came_out():
     in moved the nominal GDP gap from 1.232% to 1.260% (real GDP 1.402%
     both times), with Eq. (49) as printed: slightly worse, so it does
     not explain the residual. Nothing else was tried. The default solve has
-    used it since, for its derivation and not for this result."""
+    used it since, for its derivation and not for this result. Later forms
+    are left out of both solves."""
     assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
     solves = json.loads(
         (ROOT / "validation" / "cleanroom_results.json").read_text())["solves"]
