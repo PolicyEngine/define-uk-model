@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from define_uk.model import empirical  # noqa: E402
+from define_uk.model import derived, empirical  # noqa: E402
 from define_uk.model.calibration import PARAMETERS  # noqa: E402
 from define_uk.model.scenario import (  # noqa: E402
     SIM_START, load_reference, quarter_label, scenario_inputs, solve_path)
@@ -72,11 +72,16 @@ def gaps(path, ref) -> dict:
 def measure() -> dict:
     ref = scenario_inputs(load_reference(_run_root() / _TABLES / BASELINE))
     alpha = _alpha_pp()
+    price = derived.world_price_growth(_run_root() / _TABLES / BASELINE)
+    # The third solve is the one measurement fixed in advance by
+    # validation/growth_parameter_candidates.json.
     solves = {
-        name: gaps(solve_path(registry(fitted), ref,
-                              overrides={"alpha_PP": alpha}, max_iter=5000), ref)
-        for name, fitted in (("fitted_world_demand", True),
-                             ("printed_world_demand", False))}
+        name: gaps(solve_path(registry(fitted), ref, max_iter=5000,
+                              overrides={"alpha_PP": alpha, **extra}), ref)
+        for name, fitted, extra in (
+            ("fitted_world_demand", True, {}),
+            ("printed_world_demand", False, {}),
+            ("fitted_world_demand_and_prices", True, {"ROW_Pg": price}))}
     return {
         "generator": "scripts/measure_cleanroom.py",
         "what": "Clean-room whole-model baseline (empirical forms, nothing "

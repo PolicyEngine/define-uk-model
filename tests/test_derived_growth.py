@@ -67,3 +67,43 @@ def test_the_constant_is_the_fit_in_every_cached_file():
     files = sorted((_run_root() / _TABLES).rglob("Variables_*.csv"))
     assert len(files) == 30
     assert {derived.fit_world_demand_growth(f) for f in files} == {ROW_DG_IMPLIED}
+
+
+# --- the list committed before anything was derived (issue #17) -----------
+
+CANDIDATES = json.loads(
+    (ROOT / "validation" / "growth_parameter_candidates.json").read_text())
+
+
+def test_world_price_growth_reads_only_the_price_column(tmp_path):
+    prices = [float(f"{1.02 ** (t / 10):.4g}") for t in range(QUARTERS)]
+    path = _write(tmp_path / "p.csv", {"GDP": ["x"] * QUARTERS, "P_F": prices})
+    growth = derived.world_price_growth(path)
+    assert growth[1:] == [b / a for a, b in zip(prices, prices[1:])]
+
+
+def test_the_one_measurement_is_reported_as_it_came_out():
+    """World prices are the one candidate. Putting its own column's growth
+    in moved the GDP gap from 1.232% to 1.260%: slightly worse, so it does
+    not explain the residual. Nothing else was tried, and the default solve
+    does not use it."""
+    assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
+    solves = json.loads(
+        (ROOT / "validation" / "cleanroom_results.json").read_text())["solves"]
+    before = solves["fitted_world_demand"]["GDP"]["max_abs_gap"]
+    after = solves["fitted_world_demand_and_prices"]["GDP"]["max_abs_gap"]
+    assert (before, after) == (0.01232, 0.0126)
+
+
+@requires_cached_run
+def test_printed_world_price_growth_drifts_from_the_printed_price_level():
+    """What the rounding costs: 1.007 or 1.006 a quarter, compounded, is up
+    to 0.56% off the run's own foreign price level."""
+    path = _run_root() / _TABLES / "gvt_investment" / "Variables_Baseline.csv"
+    level = derived.read_column(path, "P_F")
+    printed = derived.read_column(path, "RoW_Pg")
+    solved, worst = level[derived.SIM_START - 1], 0.0
+    for t in range(derived.SIM_START, len(level)):
+        solved *= printed[t]
+        worst = max(worst, abs(solved / level[t] - 1))
+    assert worst == pytest.approx(0.0056, abs=1e-4)

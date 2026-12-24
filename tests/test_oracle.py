@@ -473,7 +473,10 @@ ORACLE_FORMS["alpha_PP"] = (
 DIVERGENT: dict[str, str] = {}
 
 # Output or an input is not a column of the oracle CSVs, so the equation
-# cannot be compared one at a time (only through a full solve).
+# cannot be compared one at a time (only through a full solve). COST_PSFF,
+# COST_PSNFF, K_PSFFR and K_PSNFFR are printed; only their input delta_KPS is
+# not. Compared directly, the two costs do not reproduce
+# (tests/test_residual_diagnosis.py).
 NOT_EVALUABLE = {
     "lam", "EMP", "GDP_RFE", "LF", "P_P", "mu", "WS", "WR", "Eu_PS", "Fu_PS",
     "COST_PSNFF", "COST_PSFF", "INTR_PS", "INTP_PS", "OTIBA_PS",

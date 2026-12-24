@@ -219,7 +219,10 @@ MANUAL_GAPS = {
         "δ_KPSNFF. They are equal (both 0.01227), so the identification is "
         "unambiguous and δ_KPS is seeded from them; Eq. (130) then carries it "
         "forward unchanged. Nothing is invented — but if a revision ever "
-        "splits the two rates, Eqs. (127)-(128) need rewriting, not reseeding."
+        "splits the two rates, Eqs. (127)-(128) need rewriting, not reseeding. "
+        "The cached run does split them: its fossil rate moves while its "
+        "non-fossil rate stays at 0.01227 (tests/test_residual_diagnosis.py, "
+        "24 Dec 2026). Not adopted here."
     ),
     "alpha0_GCFPS": (
         "Eq. (96)'s intercept α_0GCFPS is not in Table 5. The table does "

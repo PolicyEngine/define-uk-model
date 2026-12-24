@@ -131,7 +131,14 @@ path implies 1.00742 in all 30 files (`empirical.ROW_DG_IMPLIED`). Each
 quarter on its own reproduces with either, so the per-equation comparison
 could not see it; compounded over 72 quarters, 1.007 leaves world demand
 3.0% low. Any other growth parameter printed to 4 s.f. and compounded over
-the horizon could hide the same way; the others have not been searched.
+the horizon could hide the same way. The rule for which ones qualify was
+committed before any was derived
+(`validation/growth_parameter_candidates.json`). One does: world price
+growth, Eq. (376), read from the run at 4 s.f. and compounded into the
+foreign price level, up to 0.56% off the run's own. Recovered from that
+column alone (`define_uk.model.derived`) and measured once, it moves the
+GDP gap from 1.232% to 1.260%. It does not explain the residual, and the
+default solve does not use it.
 
 With all of the above the whole-model baseline is within 1.23% of the
 oracle on GDP (worst in 2025Q1) and emissions end 9.2% high.

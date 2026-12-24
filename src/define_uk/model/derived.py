@@ -37,3 +37,13 @@ def fit_world_demand_growth(path: Path | str) -> float:
     """Eq. (372)'s factor from the printed world-demand path alone, to the
     five decimals ``empirical.ROW_DG_IMPLIED`` keeps."""
     return round(constant_growth(read_column(path, WORLD_DEMAND_COLUMN)), 5)
+
+
+WORLD_PRICE_COLUMN = "P_F"
+
+
+def world_price_growth(path: Path | str) -> list[float]:
+    """Eq. (376)'s quarterly factor: the printed foreign price level over its
+    own previous quarter. The first row has no previous quarter and is nan."""
+    p = read_column(path, WORLD_PRICE_COLUMN)
+    return [float("nan")] + [b / a for a, b in zip(p, p[1:])]
