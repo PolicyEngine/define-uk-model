@@ -267,19 +267,19 @@ its **own** capital. The run does this in its 2022Q4 data row and stops in
 | Fossil, run | **non-fossil** share of capital | fossil rate × **non-fossil** capital |
 
 In the fossil row, fossil plant is charged for the other technology's share
-and the other technology's capital. In the run the two costs stop adding up to total generation cost: they are within 8% of it in the 2020 to 2022 data and 2.37 times it by 2040Q4 in the Baseline. This looks like an error in the run, but we have not confirmed that with the authors. We reproduce it and do not endorse it.
+and the other technology's capital. Under the manual, the two costs equal total generation cost plus depreciation. In the historical data they do, within 0.06%. From the first simulated quarter they do not: net of depreciation their sum is 0.90 of the total in 2023Q1 and 2.15 times it by 2040Q4 in the Baseline. This looks like an error in the run, but we have not confirmed that with the authors. We reproduce it and do not endorse it.
 
-| Baseline | 2020Q2 | 2022Q4 | 2023Q1 | 2027Q1 | 2032Q1 | 2037Q1 | 2039Q1 | 2040Q4 |
+| Baseline, sum of the two costs over COST_PS | 2020Q1 | 2022Q4 | 2023Q1 | 2027Q1 | 2032Q1 | 2037Q1 | 2039Q1 | 2040Q4 |
 |---|---|---|---|---|---|---|---|---|
-| (COST_PSNFF + COST_PSFF) / COST_PS | 1.08 | 1.04 | 0.97 | 1.12 | 1.41 | 1.91 | 2.47 | 2.37 |
+| Net of depreciation | 1.00 | 1.00 | 0.90 | 1.02 | 1.28 | 1.70 | 2.18 | 2.15 |
+| Gross | 1.08 | 1.04 | 0.97 | 1.12 | 1.41 | 1.91 | 2.47 | 2.37 |
 
-In the manual, Eqs. (78) and (79) add up by construction to Eq. (75) **plus
-depreciation**: the two shares sum to one, the two indirect taxes to the
-sector's, and fuel and other inputs to IC_PPS (Eq. (151)). Eq. (75) has no
-depreciation. That is all of the 4% to 8% in the data: net of depreciation the
-two costs are within 0.06% of COST_PS in every quarter from 1998Q2 to 2022Q4.
-(Before 2020 depreciation was up to 11% of it.) In the simulation
-the shares no longer sum to one.
+Depreciation is each technology's own rate on its own capital. The manual's
+rule holds by construction: in Eqs. (78) and (79) the two shares sum to one,
+the two indirect taxes to the sector's, and fuel and other inputs to IC_PPS
+(Eq. (151)), while Eq. (75) has no depreciation. The data hold to it in every
+quarter from 1998Q2 to 2022Q4. In the simulation the shares no longer sum to
+one.
 
 It matters for policy: it makes fossil plant look ever more costly as non-fossil capital
 grows, which pushes all new investment to non-fossil by 2040. With Eqs.

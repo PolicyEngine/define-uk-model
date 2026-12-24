@@ -153,10 +153,13 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   within 0.195% of the upstream in every quarter, real GDP within 0.068% and
   emissions within 0.48%. Milestone 2 (issue #17): Open. Inside 0.2% with the world-demand factor fitted to the run (nominal 0.195%, real 0.068%); outside with the manual's 1.007 (3.40%, 1.32%). Not claimed as met.
   This is an internal check: the forms come from the run they are compared
-  with. In the run the costs of fossil and non-fossil generation stop adding
-  up to total generation cost (2.37 times it by 2040Q4 in the Baseline); this
-  looks like an error, not confirmed with the authors, which we reproduce and
-  do not endorse. Gas and oil prices and
+  with. Under the manual, the two costs (of fossil and non-fossil
+  generation) equal total generation cost plus
+  depreciation. In the historical data they do, within 0.06%. From the first
+  simulated quarter they do not: net of depreciation their sum is 0.90 of the
+  total in 2023Q1 and 2.15 times it by 2040Q4 in the Baseline. This looks
+  like an error in the run, but we have not confirmed that with the authors.
+  We reproduce it and do not endorse it. Gas and oil prices and
   government investment follow the model's own price level, as they follow
   the upstream's in its files. The solve still reads the upstream's power
   subsidy and the spending that pays for it, which in the Baseline carry the

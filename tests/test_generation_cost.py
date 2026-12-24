@@ -187,11 +187,11 @@ def test_the_runs_two_costs_stop_adding_up(files):
     # 1987Q1 is row 0. The columns start in 1998.
     for t in range(45, SIM_START):
         assert ratio(t, net=True) == pytest.approx(1, abs=6e-4), t
-    assert all(1.03 < ratio(t) < 1.085 for t in range(132, SIM_START))  # 2020-22
-    want = {133: 1.08, 143: 1.04, 144: 0.97, 160: 1.12, 180: 1.41, 200: 1.91,
-            208: 2.47, 215: 2.37}
-    assert {t: round(ratio(t), 2) for t in want} == want
-    assert max(range(SIM_START, 216), key=ratio) == 208
+    quarters = (132, 143, 144, 160, 180, 200, 208, 215)
+    assert [round(ratio(t, net=True), 2) for t in quarters] == [
+        1.00, 1.00, 0.90, 1.02, 1.28, 1.70, 2.18, 2.15]
+    assert [round(ratio(t), 2) for t in quarters] == [
+        1.08, 1.04, 0.97, 1.12, 1.41, 1.91, 2.47, 2.37]
 
 
 @requires_cached_run
