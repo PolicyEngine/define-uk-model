@@ -14,6 +14,7 @@ is stale; regenerate it deliberately with
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -91,6 +92,49 @@ def test_the_known_divergences_stay_labelled():
     for stat in ("2040", "mean", "sd"):
         assert status["nfc_credit_rationing_pct", stat] == "DIVERGENCE"
     assert status["green_investment_pct_gdp", "2025"] == "NOT COMPARABLE"
+
+
+# The names the README uses for the 15 rows.
+README_NAMES = {
+    "real GDP growth": "real_gdp_growth_pct",
+    "unemployment": "unemployment_pct",
+    "population": "population_16plus_m",
+    "labour force": "labour_force_m",
+    "emission price": "emission_price_gbp_t",
+    "NFC default rate": "nfc_default_rate_pct",
+    "real effective exchange rate": "reer_index",
+    "NFC credit rationing": "nfc_credit_rationing_pct",
+    "non-fossil electricity share": "non_fossil_electricity_share_pct",
+    "total emissions": "emissions_mtco2e_yr",
+    "power sector default rate": "ps_default_rate_pct",
+    "power sector credit rationing": "ps_credit_rationing_pct",
+    "imports": "imports_pct_gdp",
+    "exports": "exports_pct_gdp",
+    "green investment": "green_investment_pct_gdp",
+}
+
+
+def test_readme_lists_each_row_under_its_scorecard_status():
+    """Each README bullet opens "**<heading> (n):** row, row, ..." and its
+    first sentence must name exactly the rows the scorecard puts there."""
+    assert set(README_NAMES.values()) == set(validation.TABLE4)
+    statuses = {}
+    for r in _committed():
+        statuses.setdefault(r["variable"], set()).add(r["status"])
+    expected = {
+        "Match on every statistic": {v for v, s in statuses.items() if s == {"MATCH"}},
+        "Match in part": {v for v, s in statuses.items() if len(s) > 1},
+        "Diverge on every statistic": {v for v, s in statuses.items() if s == {"DIVERGENCE"}},
+        "Cannot be compared": {v for v, s in statuses.items() if s == {"NOT COMPARABLE"}},
+    }
+    readme = " ".join((ROOT / "README.md").read_text().split())
+    for heading, rows in expected.items():
+        found = re.findall(rf"\*\*{heading} \((\d+)\):\*\* ([^.]*)\.", readme)
+        assert len(found) == 1, heading
+        count, names = found[0]
+        listed = [README_NAMES[n] for n in names.split(", ")]
+        assert len(listed) == int(count) == len(rows), heading
+        assert set(listed) == rows, heading
 
 
 # --- cached run -------------------------------------------------------------
