@@ -96,8 +96,10 @@ def test_2023_26_deltas_are_the_alpha_pp_effect_alone():
 
 
 @requires_cached_run
-def test_alpha_pp_range_for_both_multiplier_definitions():
-    """The policy-only range each GPI multiplier carries in its caveat.
+def test_the_withdrawn_alpha_pp_ranges_are_what_was_published():
+    """The range each GPI multiplier carried in its caveat until 2026-12-24.
+    Kept to show where 2.08 and 1.73 came from. They are not lower limits:
+    see the tests on the no-forward-guidance ban file below.
     After 2026 the alpha_PP effect is unobserved; extrapolate it as zero,
     as its 2026Q4 level, or as its 2026Q4 share of baseline, in numerator
     and denominator alike. Headline (SPEND_GVTPS, issue #16): 2.08-2.25,
@@ -141,6 +143,79 @@ def test_alpha_pp_range_for_both_multiplier_definitions():
     m = validation.gpi_multiplier()
     assert round(head[0], 2) == m["multiplier"] == 2.25
     assert round(sec[0], 2) == m["secondary"]["multiplier"] == 1.75
+
+
+# --- 2.08 is not a lower limit (24 December 2026) ----------------------------
+
+_NO_GUIDANCE = "power_sector_regulation/no_forward_guidance/Variables_"
+_BAN_ACTS = 180  # 2032Q1
+
+
+@requires_cached_run
+def test_the_ban_does_nothing_before_2032_without_forward_guidance():
+    """Two policy files of one folder, the same alpha_PP, one with the ban.
+    Through 2031Q4 they differ only in what is expected of fossil capital and
+    utilisation, which credibility zero keeps out of behaviour, and in the
+    economy-wide sums that are zero up to rounding. In 2032Q1 they part."""
+    ban = _rows(_tables() / f"{_NO_GUIDANCE}Fossil Fuel Ban + Subsidy.csv")
+    without = _rows(_tables() / f"{_NO_GUIDANCE}Power Sector Subsidy.csv")
+    differ = {c for c in ban[0] if any(ban[t][c] != without[t][c]
+                                       for t in range(SIM_START, _BAN_ACTS))}
+    expected = {f"{v}.{i}" for v in ("K_PSFF_E", "u_PS_E") for i in range(1, 81)}
+    sums = {"LEND", "LEND_M", "FNW", "FNW_M"}
+    assert differ == expected | sums and len([c for c in ban[0] if c]) == 817
+    for t in range(SIM_START, _BAN_ACTS):
+        assert abs(float(ban[t]["LEND"])) < 1e-6 and abs(float(without[t]["LEND"])) < 1e-6
+    assert ban[_BAN_ACTS]["GDP"] != without[_BAN_ACTS]["GDP"]
+    # The ban file itself: its subsidy and spending are the Baseline's (the
+    # small difference follows the price level), so no other lever is on.
+    base = _rows(_tables() / f"{_NO_GUIDANCE}Baseline.csv")
+    alone = _rows(_tables() / f"{_NO_GUIDANCE}Fossil Fuel Ban.csv")
+    for t in range(POLICY_START, _BAN_ACTS):
+        for v in ("SPEND_GVTPS", "SUBS_PS", "GCF_PSFFD", "K_PSFFR"):
+            assert float(alone[t][v]) == pytest.approx(float(base[t][v]), rel=5e-3), (v, t)
+
+
+@requires_cached_run
+@pytest.mark.parametrize("file,nominal,real,total,total_real", [
+    (f"{_NO_GUIDANCE}Fossil Fuel Ban.csv",
+     (1.0, 1.3, 2.6, 3.2, 3.9, 4.7), (-4.5, -4.3, -4.3, -5.0, -5.3, -5.2), 15.7, -24.1),
+    ("housing_regulation/Variables_Housing Regulation.csv",
+     (1.0, 1.3, 3.3, 4.3, 3.9, 4.3), (-4.5, -4.3, -4.2, -5.8, -6.5, -5.9), 17.1, -26.7),
+])
+def test_the_mismatch_effect_grows_after_2026(file, nominal, real, total, total_real):
+    base = _rows(_tables() / file.replace(file.split("Variables_")[1], "Baseline.csv"))
+    policy = _rows(_tables() / file)
+
+    def change(v, start, end):
+        return sum(float(policy[t][v]) - float(base[t][v]) for t in range(start, end))
+    for v, years, whole in (("GDP", nominal, total), ("GDP_R", real, total_real)):
+        assert [change(v, t, t + 4) for t in range(POLICY_START - 4, _BAN_ACTS, 4)
+                ] == pytest.approx(years, abs=0.05)
+        assert change(v, POLICY_START, _BAN_ACTS) == pytest.approx(whole, abs=0.05)
+
+
+@requires_cached_run
+def test_five_years_of_the_mismatch_already_reach_the_old_low_ends():
+    """Arithmetic, not a policy-only multiplier: that would also need the
+    effect after 2031 and that the two effects add."""
+    gv = _tables() / "gvt_investment"
+    base, gpi = (_rows(gv / f"Variables_{n}.csv") for n in ("Baseline", "GPI + Green Bonds"))
+    ban = _rows(_tables() / f"{_NO_GUIDANCE}Fossil Fuel Ban.csv")
+
+    def change(rows, v, end):
+        return sum(float(rows[t][v]) - float(base[t][v]) for t in range(POLICY_START, end))
+    n = len(base)
+    gdp, five = change(gpi, "GDP", n), change(ban, "GDP", _BAN_ACTS)
+    assert five / change(gpi, "SPEND_GVTPS", n) == pytest.approx(0.17, abs=0.005)
+    ratios = [(gdp - five) / (change(gpi, v, n) - change(ban, v, _BAN_ACTS))
+              for v in ("SPEND_GVTPS", "SPEND_GVT")]
+    assert [round(r, 2) for r in ratios] == [2.08, 1.72]
+    # What the old low end allowed for all fourteen years.
+    q = POLICY_START - 1
+    share = (float(gpi[q]["GDP"]) - float(base[q]["GDP"])) / float(base[q]["GDP"])
+    old = share * sum(float(base[t]["GDP"]) for t in range(POLICY_START, n))
+    assert old == pytest.approx(15.7, abs=0.05)
 
 
 # --- The gate run_scenario applies (issue #20) -------------------------------
@@ -225,7 +300,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     in 2027", the assumption behind the top of every published range (2.25
     for the multiplier, +252 for cumulative real GDP), is the case this
     evidence does not support; the policy-only cumulative real GDP effect
-    of green public investment is nearer +318 to +321 than +252 (the
+    of green public investment is nearer +317 to +318 than +252 (the
     two closures).
 
     What it does not reproduce is the transition. The cached run opens
@@ -240,10 +315,8 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     run's (+0.60 / +1.03 against +0.25) and rises where the cached run's
     falls (+0.8 to +0.2 over 2025-26), and the two closures disagree by
     36% on its 2027-2040 sum (185 against 252). It is not validated, so it does not size the
-    multiplier, a ratio of nominal sums. It does show that the published
-    2.08-2.25 range is not a bound: that range holds the nominal effect at
-    its small 2026 level or share, and a price effect that builds, as here,
-    would put the policy-only multiplier well below 2.08. Measured
+    multiplier, a ratio of nominal sums. The run's own files show that
+    2.08 is not a lower limit (the tests above). Measured
     2026-11-27.
 
     Since the lagged mark-up (2026-12-24) the values are those in ``want``:

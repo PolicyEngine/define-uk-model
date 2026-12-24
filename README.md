@@ -131,13 +131,17 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   baseline.
 - **Parameter mismatch (issue #20):** the cached Baseline and policy files
   use different α_PP values, so every delta also carries that change.
-  The multiplier's 2.25 assumes the change has no effect after 2026;
-  otherwise it is as low as 2.08 by three extrapolations of the 2023–26
-  effect. The mismatch is in the upstream run's own parameter files, so
+  The multiplier's 2.25 therefore includes the effect of an unrelated
+  parameter difference. Its effect in 2027–2031 alone accounts for about 0.17
+  of it, and grows over those years. What it adds after 2031 cannot be read
+  from the files, so 2.08, given here before as the low end, is not a lower
+  limit. The size of the policy-only multiplier needs a re-run on a matched
+  Baseline. The mismatch lowers real GDP in 2027–2031, so served real GDP
+  effects are understated for those years. The mismatch is in the upstream run's own parameter files, so
   only an upstream re-run with a matched Baseline removes it. A clean-room
   counterfactual gives nine-tenths of the 2026 real-GDP effect (−1.02 a
-  quarter against −1.125) and finds it does not fade, and it does not support 2.08
-  as a floor (VALIDATION.md, 2026-11-24, 2026-11-27 and 2026-12-24).
+  quarter against −1.125) and finds it does not fade (VALIDATION.md,
+  2026-11-24, 2026-11-27 and 2026-12-24).
 - **Capacity years:** years at the electricity capacity ceiling (three
   served fossil-fuel-ban scenarios, all in 2032) are a price-regime switch
   and are flagged.
