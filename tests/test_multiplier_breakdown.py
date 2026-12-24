@@ -57,6 +57,25 @@ def test_the_document_quotes_the_file():
                     f"{r['price_level_effect_2040Q4_pct']:+.2f}% |") in text
 
 
+def test_the_alpha_pp_step_is_additive_and_overstates_the_run():
+    """With no policy at all the step is as large as with it, and where the
+    run's own files show the effect (2027-2031) ours is larger on nominal
+    GDP. So the size of the alpha_PP step here is not the run's."""
+    alone = RESULT["without_the_policy"]
+    nominal = "cumulative_nominal_gdp_bn"
+    step = RESULT["what_each_step_adds_over_all_orders"]["alpha_PP"][nominal]
+    ours = alone["ours_2027_2040"]["alpha_PP"][nominal]
+    assert step["min"] - 1 < ours < step["max"] + 1
+    run = [r[nominal] for r in alone["run_2027_2031"].values()]
+    assert run == [15.7, 17.1]
+    over = {k: sorted(round(100 * (v[nominal] / r - 1)) for r in run)
+            for k, v in alone["ours_2027_2031"].items()}
+    assert over == {"alpha_PP": [57, 71], "alpha_PP+starting_markup": [4, 13]}
+    text = (ROOT / "REIMPLEMENTATION.md").read_text()
+    assert "57% to 71%" in text and "4% to 13%" in text
+    assert "is not established" in text and "largest part" not in text
+
+
 @requires_cached_run
 def test_the_run_figures_are_the_published_multiplier():
     assert RESULT["run"]["nominal_gdp_per_pound"] == pytest.approx(2.25, abs=0.005)
