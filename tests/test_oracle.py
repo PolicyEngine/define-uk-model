@@ -482,12 +482,22 @@ DIVERGENT.update({
     "COST_PSNFF": "Eq. (78): " + _COST + "36%",
     "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
                  "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
-    "K_PSFFR": "Eq. (127): " + _RATE,
-    "DSR_PS": "Eq. (137): " + _RATE,
     "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
     "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "
            "of the simulation; cause not known",
 })
+ORACLE_FORMS["K_PSFFR"] = (
+    ALL_FILES,
+    "Eq. (127) at the run's own fossil rate delta_KPSFF, and zero from the "
+    "quarter the fossil capital ban binds.",
+    lambda s, l, t, f: EMPIRICAL_FORMS["K_PSFFR"][1](
+        {**s, "FF_BAN": float(f == _BAN_FILE and t >= _BAN_FROM)}, l),
+)
+ORACLE_FORMS["DSR_PS"] = (
+    ALL_FILES,
+    "Eq. (137) with fossil depreciation at delta_KPSFF.",
+    _registered("DSR_PS"),
+)
 # Also printed after all, and these reproduce.
 REPRODUCED |= {
     "lam", "EMP", "GDP_RFE", "mu", "WS", "WR", "INTR_PS", "INTP_PS",

@@ -222,7 +222,7 @@ MANUAL_GAPS = {
         "splits the two rates, Eqs. (127)-(128) need rewriting, not reseeding. "
         "The cached run does split them: its fossil rate moves while its "
         "non-fossil rate stays at 0.01227 (tests/test_residual_diagnosis.py, "
-        "24 Dec 2026). Not adopted here."
+        "24 Dec 2026); empirical.SPLIT_RATE_FORMS uses its fossil rate."
     ),
     "alpha0_GCFPS": (
         "Eq. (96)'s intercept α_0GCFPS is not in Table 5. The table does "

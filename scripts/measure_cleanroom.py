@@ -44,11 +44,15 @@ def _alpha_pp() -> float:
     return float(dict(zip((h.strip() for h in head), row))["alpha_PPLR"])
 
 
-def registry(fitted_world_demand: bool):
-    """Empirical forms; Eq. (372) at the fitted or at the printed factor."""
+def registry(fitted_world_demand: bool, split_rate: bool = True):
+    """Empirical forms; Eq. (372) at the fitted or at the printed factor;
+    power capital at two depreciation rates or at the manual's one."""
     reg = build_registry("empirical")
-    if not fitted_world_demand:
-        reg.replace(next(e for e in build_registry() if e.name == "ROW_DR"))
+    drop = () if fitted_world_demand else ("ROW_DR",)
+    drop += () if split_rate else empirical.SPLIT_RATE_FORMS
+    for eq in build_registry():
+        if eq.name in drop:
+            reg.replace(eq)
     return reg
 
 
@@ -73,19 +77,26 @@ def measure() -> dict:
     ref = scenario_inputs(load_reference(_run_root() / _TABLES / BASELINE))
     alpha = _alpha_pp()
     price = derived.world_price_growth(_run_root() / _TABLES / BASELINE)
-    # The third solve is the one measurement fixed in advance by
-    # validation/growth_parameter_candidates.json.
+    # The last two keep the manual's one depreciation rate: the model as it
+    # stood before the second rate, and the one measurement fixed in advance
+    # by validation/growth_parameter_candidates.json, which was made on it.
     solves = {
-        name: gaps(solve_path(registry(fitted), ref, max_iter=5000,
+        name: gaps(solve_path(registry(fitted, split), ref, max_iter=5000,
                               overrides={"alpha_PP": alpha, **extra}), ref)
-        for name, fitted, extra in (
-            ("fitted_world_demand", True, {}),
-            ("printed_world_demand", False, {}),
-            ("fitted_world_demand_and_prices", True, {"ROW_Pg": price}))}
+        for name, fitted, split, extra in (
+            ("fitted_world_demand", True, True, {}),
+            ("printed_world_demand", False, True, {}),
+            ("one_depreciation_rate", True, False, {}),
+            ("one_depreciation_rate_fitted_prices", True, False,
+             {"ROW_Pg": price}))}
     return {
         "generator": "scripts/measure_cleanroom.py",
-        "what": "Clean-room whole-model baseline (empirical forms, nothing "
-                "endogenous held) against the cached run. Internal check only.",
+        "what": "Clean-room whole-model baseline (empirical forms) against "
+                "the cached run. Internal check only.",
+        "read_from_the_run": "delta_KPSFF, the fossil capital depreciation "
+                             "rate. It is an outcome in the run and an input "
+                             "path here. The one_depreciation_rate solves do "
+                             "not use it.",
         "upstream_commit": UPSTREAM_COMMIT,
         "file": BASELINE,
         "quarters": f"{quarter_label(SIM_START)}-{quarter_label(len(ref) - 1)}",
