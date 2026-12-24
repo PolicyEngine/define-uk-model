@@ -225,7 +225,8 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     in 2027", the assumption behind the top of every published range (2.25
     for the multiplier, +252 for cumulative real GDP), is the case this
     evidence does not support; the policy-only cumulative real GDP effect
-    of green public investment is nearer +310 to +330 than +252.
+    of green public investment is nearer +318 to +321 than +252 (the
+    two closures).
 
     What it does not reproduce is the transition. The cached run opens
     with real GDP +3.1 and the price level -0.7% in 2023Q1 (its mark-up on
@@ -264,12 +265,20 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
 
     assert oracle("GDP_R") == pytest.approx(-1.125) and oracle("GDP") == pytest.approx(0.25)
 
-    want = {  # hold: (real 2026, real 2040Q4, real 2027-40 sum, nominal 2026)
-        (): (-1.10, -1.08, -68.7, 0.60),
-        UNDIAGNOSED: (-0.91, -1.36, -65.5, 1.03),
+    # Pins of the current solve, at the tolerances the test had before
+    # 2026-11-27 (2e-3; 0.01 on the two ratios). raw and scaled are the
+    # policy-only ratio of nominal sums with the clean-room nominal effect
+    # at face value and scaled to the observed 2026 effect. The two disagree
+    # by more than one, which is the finding: neither is a multiplier.
+    want = {  # hold: (real 2026, real 2040Q4, real 2027-40 sum, nominal 2026,
+        #          band of real 2026 / observed, nominal 2026 / observed,
+        #          raw, scaled)
+        (): (-1.0999, -1.0764, -68.72, 0.6043, (0.95, 1.0), 2.417, 0.22, 1.41),
+        UNDIAGNOSED: (-0.9131, -1.3558, -65.55, 1.0331, (0.7, 0.95), 4.133,
+                      -0.52, 1.58),
     }
     nominal_sums = []
-    for hold, (r26, r40, rsum, n26) in want.items():
+    for hold, (r26, r40, rsum, n26, band, nratio, raw, scaled) in want.items():
         def solve(alpha):
             over = {"alpha_PP": alpha, **{n: [r[n] for r in base] for n in hold}}
             return solve_path(build_registry("empirical"), base, overrides=over,
@@ -282,10 +291,10 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
 
         real26 = sum(effect("GDP_R", t) for t in y2026) / 4
         nom26 = sum(effect("GDP", t) for t in y2026) / 4
-        assert real26 == pytest.approx(r26, abs=0.01)
-        assert 0.8 < real26 / oracle("GDP_R") < 1.05   # the observed effect
+        assert real26 == pytest.approx(r26, abs=2e-3)
+        assert band[0] < real26 / oracle("GDP_R") < band[1]  # the observed effect
         assert all(effect("GDP_R", t) < -0.85 for t in policy)  # no fading
-        assert effect("GDP_R", len(base) - 1) == pytest.approx(r40, abs=0.01)
+        assert effect("GDP_R", len(base) - 1) == pytest.approx(r40, abs=2e-3)
         assert sum(effect("GDP_R", t) for t in policy) == pytest.approx(rsum, abs=0.5)
         # The transition is not reproduced: +3.1 in the cached run's first
         # quarter, about zero here.
@@ -294,10 +303,16 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
         # ... but the settled unemployment-rate effect is (+0.0004).
         assert effect("ru", POLICY_START - 1) == pytest.approx(
             gpi[POLICY_START - 1]["ru"] - base[POLICY_START - 1]["ru"], abs=1.5e-4)
-        assert nom26 == pytest.approx(n26, abs=0.01)
-        assert nom26 / oracle("GDP") > 2.0             # not the observed one
-        nominal_sums.append(sum(effect("GDP", t) for t in policy))
+        assert nom26 == pytest.approx(n26, abs=2e-3)
+        # Not the observed one: the floor was 3.3 until 2026-11-27.
+        assert nom26 / oracle("GDP") == pytest.approx(nratio, abs=0.01)
+        cum = sum(effect("GDP", t) for t in policy)
+        nominal_sums.append(cum)
+        assert (d_gdp - cum) / d_spend == pytest.approx(raw, abs=0.01)
+        assert (d_gdp - cum * oracle("GDP") / nom26) / d_spend == pytest.approx(
+            scaled, abs=0.01)
         # A building price effect: far more than the 20.5 the published
         # range allows for in the multiplier's numerator.
         assert nominal_sums[-1] > 100
+    assert nominal_sums == pytest.approx([185.2, 252.2], abs=0.5)
     assert max(nominal_sums) / min(nominal_sums) > 1.3  # closures disagree

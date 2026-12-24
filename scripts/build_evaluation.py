@@ -84,6 +84,10 @@ def _check(id_, value, unit, benchmark, path, test, note) -> dict:
             "evidence": {"path": path, "test": test}, "note": note}
 
 
+def _met(gap: dict, limit: float) -> str:
+    return "met" if gap["max_abs_gap"] < limit else "not met"
+
+
 def build() -> dict:
     cells = {(r["variable"], r["statistic"]): r
              for r in _rows("table4_scorecard.csv")}
@@ -154,8 +158,9 @@ def build() -> dict:
             id_, g["max_abs_gap"], "share", against, results, test,
             f"Largest absolute gap in nominal GDP over {clean['quarters']} "
             f"(in {g['worst_quarter']}); {g['signed_gap_2040Q4']:+} in 2040Q4. "
-            f"Real GDP: {r['max_abs_gap']}. {how} The 1% gate of issue #17 "
-            f"is {'met' if g['max_abs_gap'] < 0.01 else 'not met'}. {INTERNAL}"))
+            f"Real GDP: {r['max_abs_gap']}. {how} Milestone 2 gate "
+            f"(0.2%, issue #17): {_met(g, 0.002)}. Easier 1% mark: "
+            f"{_met(g, 0.01)}. {INTERNAL}"))
     e = fitted["EMIS"]
     checks.append(_check(
         "cleanroom_emissions_gap", e["max_abs_gap"], "share", against, results,

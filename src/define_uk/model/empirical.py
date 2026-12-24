@@ -16,11 +16,17 @@ same manual_ref, same solve order) and adds the two of ``ADDED_FORMS``, so
 a solve can be run both ways and the difference attributed equation by
 equation.
 
-Eight of the 39 are not a different form at all. They are the manual's
-printed equation evaluated at the parameter values the run itself prints
-(``RUN_PARAMETERS``), where those differ from Table 5 or Table 5 omits
-them, or, for world demand growth, at the value its printed path implies
-(``ROW_DG_IMPLIED``).
+Eight of the 39 keep the manual's printed equation and change only its
+coefficients, from three different sources:
+
+* six use parameter values the run itself prints (``RUN_PARAMETERS``),
+  where Table 5 differs or omits them: SOCB_GVT, CF_NFF, DEF_NFC, DEF_PS,
+  GCF_PSD, prop_NFF;
+* one, CR_PS, borrows the NFC credit-rationing slopes of Eq. (207), because
+  neither Table 5 nor the run prints power-sector slopes;
+* one, ROW_DR, uses a world-demand growth factor (1.00742,
+  ``ROW_DG_IMPLIED``) fitted to the run's printed ROW_DR path. The run
+  prints 1.007.
 
 The fossil-fuel ban branch of Eqs. (97)-(98) reads an exogenous switch
 ``FF_BAN`` (1 from the quarter the ban binds, else 0; default 0): the

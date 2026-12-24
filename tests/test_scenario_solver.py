@@ -335,14 +335,19 @@ def test_power_sector_investment_needs_the_runs_alpha0_gcfps(emp_base, baseline_
 @requires_cached_run
 def test_manual_eq_84_doubles_the_solved_electricity_price(baseline_ref):
     """As printed, (1 + MU_ELEC) MC_ELEC: the solved P_ELEC ends up more
-    than 100% above the oracle; the empirical form stays within 0.5%
-    (0.43%; 0.4% before the power-sector investment block was freed from
-    its zero defaults on 2026-11-27)."""
+    than 100% above the oracle; the empirical form stays within 0.5%.
+
+    Re-banded 2026-11-27 (0.4% to 0.5%; the gap is 0.434%). The old figure
+    rested on two errors that offset: with desired power investment and
+    rationing at zero-parameter defaults, power-sector interest was 92% low
+    and the value of its output 0.13% high in 2040Q1; with both at the
+    run's own values its output is 0.52% high, and Eq. (82) passes fuel
+    cost, which scales with that output, into the price."""
     man = _solve(baseline_ref, "manual")
     emp = _solve(baseline_ref, "empirical")
     gap = lambda p: max(abs(p[t]["P_ELEC"] / baseline_ref[t]["P_ELEC"] - 1) for t in _SIM)
     assert gap(man) > 1.0
-    assert gap(emp) < 5e-3
+    assert gap(emp) == pytest.approx(4.34e-3, abs=1e-4)
 
 
 @requires_cached_run
@@ -404,17 +409,21 @@ def test_gpi_shock_sign_and_unit_nominal_multiplier(gpi_shocks, baseline_ref, gp
                zip(gpi_ref[144:], baseline_ref[144:]))
     s = gpi_shocks["empirical", 1.0]
     assert d_sp == pytest.approx(91.23, abs=0.01)
-    assert s["GDP"] == pytest.approx(d_sp + 0.241, abs=2e-3)
+    assert s["GDP"] == pytest.approx(d_sp + 0.2411, abs=1e-3)
     assert s["GDP"] == pytest.approx(s["GCF"], abs=1e-9)  # all of it investment
     assert 0 < s["GDP_R"] < s["GDP"]
     assert s["P"] > 0 and s["GO_PSR"] > 0 and s["P_ELEC"] > 0
 
 
 @requires_cached_run
-@pytest.mark.parametrize("v,lin,sym", [("GDP", 1e-5, 1e-5), ("GDP_R", 2e-3, 5e-3),
+@pytest.mark.parametrize("v,lin,sym", [("GDP", 1e-6, 2e-6), ("GDP_R", 2e-3, 5e-3),
                                        ("GO_PSR", 2e-3, 5e-3), ("P_ELEC", 2e-3, 5e-3),
                                        ("P", 1e-2, 3e-2)])
 def test_gpi_shock_is_linear_and_symmetric(gpi_shocks, v, lin, sym):
+    """Nominal GDP symmetry was 1e-6 until 2026-11-27, when the response was
+    the exogenous spending itself, exact by construction. It now includes
+    0.24 of induced power investment (of 91.5), which is symmetric to 7e-4,
+    so the total is symmetric to 1.8e-6. Linearity still holds at 1e-6."""
     s = {k: gpi_shocks["empirical", k][v] for k in (-1.0, -0.5, 0.5, 1.0)}
     assert s[1.0] / (2 * s[0.5]) == pytest.approx(1.0, abs=lin)
     assert -s[-1.0] / s[1.0] == pytest.approx(1.0, abs=sym)

@@ -705,7 +705,7 @@ def test_world_demand_growth_is_finer_than_the_printed_parameter():
             n = t - SIM_START + 1
             # both ends are printed to 4 s.f.
             assert start * ROW_DG_IMPLIED ** n == pytest.approx(
-                data[t]["ROW_DR"], rel=2 * _PRINT_REL + n * 1.5e-5), (path.name, t)
+                data[t]["ROW_DR"], rel=2 * _PRINT_REL), (path.name, t)
         coarse = start * 1.007 ** (len(data) - SIM_START)
         assert coarse / data[-1]["ROW_DR"] - 1 == pytest.approx(-0.030, abs=0.002)
 
