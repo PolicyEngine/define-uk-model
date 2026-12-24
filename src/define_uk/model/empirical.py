@@ -104,13 +104,19 @@ def _liability_rate(j: str, spr: str, sigma: str, delta: str):
 
 
 # name -> (why, func(state, lag))
+def _public_nff_capital(l: State) -> float:
+    """The government's, at current prices. The run prints it as K_GVTNFF,
+    which has no equation here, so it is built from the solved real stock."""
+    return l["P_P"] * l["K_GVTNFFR"]
+
+
 def _nff_capital(l: State) -> float:
     """Non-fossil power capital, private and public."""
-    return l["K_PSNFF"] + l["K_GVTNFF"]
+    return l["K_PSNFF"] + _public_nff_capital(l)
 
 
 def _nff_capital_share(l: State) -> float:
-    return _nff_capital(l) / (l["K_PS"] + l["K_GVTNFF"])
+    return _nff_capital(l) / (l["K_PS"] + _public_nff_capital(l))
 
 
 EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
@@ -414,7 +420,7 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
     "COST_PSNFF": (
         "Eq. (78) with operating cost shared by last quarter's non-fossil "
         "share of generating capital, not of generation (beta_NFF). "
-        "Non-fossil capital includes the government's, K_GVTNFF.",
+        "Non-fossil capital includes the government's, P_P K_GVTNFFR.",
         lambda s, l: s["ITAX_PSNFF"]
         + (s["IC_PSPS"] + s["IC_OPPS"]) * _nff_capital_share(l)
         + s["delta_KPS"] * _nff_capital(l),

@@ -17,7 +17,7 @@ import pytest
 from define_uk.model.empirical import EMPIRICAL_FORMS
 from define_uk.model.sectors import build_registry
 from test_oracle import (
-    SIM_START, _GPI_FILE, _load, _ratio, _run_root, _TABLES,
+    SIM_START, _GPI_FILE, _Recorder, _load, _ratio, _run_root, _TABLES,
     requires_cached_run)
 
 FORMS = ("COST_PSNFF", "COST_PSFF")
@@ -71,10 +71,25 @@ def test_only_one_file_shows_that_public_capital_counts(files, name):
     """Without the government's non-fossil capital the form fails in GPI +
     Green Bonds alone. The other files have none, so this part of the form
     rests on one file."""
-    private = lambda s, l, t, f: EMPIRICAL_FORMS[name][1](s, {**l, "K_GVTNFF": 0.0})
+    private = lambda s, l, t, f: EMPIRICAL_FORMS[name][1](s, {**l, "K_GVTNFFR": 0.0})
     assert {f for f, _ in _misses(private, name, files) - BROKEN} == {_GPI_FILE}
     assert {f for f, d in files.items()
-            if any(r["K_GVTNFF"] for r in d[SIM_START:])} == {_GPI_FILE}
+            if any(r["K_GVTNFFR"] for r in d[SIM_START:])} == {_GPI_FILE}
+
+
+@requires_cached_run
+@pytest.mark.parametrize("name", FORMS)
+def test_everything_the_form_reads_is_solved(files, name):
+    """The first version read K_GVTNFF, which the run prints and no equation
+    here solves. It stayed at the Baseline's zero under green public
+    investment, so the public capital did nothing there."""
+    data = files["gvt_investment/Variables_Baseline.csv"]
+    seen: set = set()
+    EMPIRICAL_FORMS[name][1](_Recorder(data[160], seen, "s"),
+                             _Recorder(data[159], seen, "l"))
+    read = {k for _, k in seen}
+    assert read <= set(build_registry("empirical").names())
+    assert "K_GVTNFFR" in read
 
 
 @requires_cached_run
@@ -84,10 +99,10 @@ def test_no_rival_reproduces_a_single_file(files):
         return s["IC_PSPS"] + s["IC_OPPS"]
 
     def nff(r):
-        return r["K_PSNFF"] + r["K_GVTNFF"]
+        return r["K_PSNFF"] + r["P_P"] * r["K_GVTNFFR"]
 
     def share(r):
-        return nff(r) / (r["K_PS"] + r["K_GVTNFF"])
+        return nff(r) / (r["K_PS"] + r["P_P"] * r["K_GVTNFFR"])
 
     def fossil(weight, wear):
         return "COST_PSFF", lambda s, l, t, f: (
