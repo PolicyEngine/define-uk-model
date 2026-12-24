@@ -266,9 +266,9 @@ its **own** capital. The run does this in its 2022Q4 data row and stops in
 | Fossil, manual | fossil share of generation | the same rate × fossil capital |
 | Fossil, run | **non-fossil** share of capital | fossil rate × **non-fossil** capital |
 
-The fossil row looks like a slip in the run: fossil plant is charged for the
-other technology's share and the other technology's capital. We reproduce it
-because the aim is to match the run, not because it is right. It matters for
+In the fossil row, fossil plant is charged for the other technology's share
+and the other technology's capital. Whether that is intended is not known. We
+reproduce it because the aim is to match the run, not because it is right. It matters for
 policy: it makes fossil plant look ever more costly as non-fossil capital
 grows, which pushes all new investment to non-fossil by 2040. With Eqs.
 (78)-(79) as printed the split ends at 0.81 and emissions end 9.1% above the
@@ -281,7 +281,11 @@ exp_KPSFF and T_KPSFFoffset appear in neither form.
 
 *How it was settled.* From printed columns alone, with no fitted number and
 no outcome of the run read by the solve, and committed (`92461d1`) before any
-solve. Both cost forms hold in 2,157 of 2,160 quarters of the 30 files. Ten
+solve. A wiring error was fixed after the first measurement (`04f5538`): the
+forms read the government's non-fossil capital from a column nothing here
+solves, so it stayed at zero under green public investment. They now use the
+solved real stock times the price level, which fits the same quarters. The
+Baseline has no such capital and did not change. Both cost forms hold in 2,157 of 2,160 quarters of the 30 files. Ten
 rivals, the manual's shares and capital among them, each fail in all 30.
 Three limits on that:
 
@@ -295,7 +299,7 @@ Three limits on that:
 - government non-fossil capital was added after the form without it failed in
   GPI + Green Bonds, the only file that has any.
 
-*Measured once.* Largest Baseline gaps, before and after, by part:
+*Measured.* Largest Baseline gaps, before and after, by part:
 
 | | Nominal GDP | Real GDP | Emissions |
 |---|---|---|---|
@@ -331,16 +335,16 @@ orders are shown.
 
 | Order 1: each row adds one step | Nominal GDP per pound | Nominal GDP, £bn | Real GDP, £bn | Price level, 2040Q4 |
 |---|---|---|---|---|
-| Our solve as it stands | 0.22 | +20.2 | +293.8 | -0.81% |
-| + α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | 2.22 | +202.3 | +225.9 | -0.24% |
-| + 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | 1.75 | +160.0 | +220.3 | -0.30% |
-| + Power sector subsidy as in the policy file | 2.89 | +264.0 | +283.2 | -0.26% |
+| Our solve as it stands | 0.22 | +19.8 | +293.8 | -0.81% |
+| + α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | 2.21 | +202.0 | +225.9 | -0.24% |
+| + 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | 1.75 | +159.7 | +220.3 | -0.30% |
+| + Power sector subsidy as in the policy file | 2.89 | +263.6 | +283.1 | -0.26% |
 | + The run's own investment split in both solves (diagnosis only) | 2.89 | +263.6 | +283.4 | -0.27% |
 | Cached run | 2.25 | +205.1 | +252.2 | -0.33% |
 
 | Order 2: the reverse | Nominal GDP per pound | Nominal GDP, £bn | Real GDP, £bn | Price level, 2040Q4 |
 |---|---|---|---|---|
-| Our solve as it stands | 0.22 | +20.2 | +293.8 | -0.81% |
+| Our solve as it stands | 0.22 | +19.8 | +293.8 | -0.81% |
 | + The run's own investment split in both solves (diagnosis only) | 0.22 | +19.7 | +294.0 | -0.81% |
 | + Power sector subsidy as in the policy file | 1.36 | +124.0 | +357.3 | -0.78% |
 | + 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | 0.87 | +79.0 | +350.8 | -0.84% |
@@ -351,8 +355,8 @@ orders are shown.
 |---|---|---|
 | α_PP at the policy file's 0.2762 (Baseline file 0.2748, issue #20) | +181.8 to +184.9 | -68.4 to -67.0 |
 | 2022Q4 mark-up at the policy file's 0.1704 (Baseline file 0.176) | -45.1 to -42.3 | -6.5 to -5.5 |
-| Power sector subsidy as in the policy file | +104.0 to +104.3 | +62.8 to +63.3 |
-| The run's own investment split in both solves (diagnosis only) | -0.5 to -0.4 | +0.2 to +0.3 |
+| Power sector subsidy as in the policy file | +103.9 to +104.3 | +62.8 to +63.3 |
+| The run's own investment split in both solves (diagnosis only) | -0.1 to +0.0 | +0.2 to +0.3 |
 
 - α_PP and the starting mark-up are differences between the run's two files
   that are not the policy. The α_PP step is additive: with no policy at all
@@ -370,7 +374,7 @@ orders are shown.
   the run's since the generation costs changed (the section above). Before that
   it added about 15 to nominal and took 87 from real GDP. With the run's
   electricity price read in both solves in its place, the end point is
-  2.88 per pound of nominal GDP and +294.4 on real GDP.
+  2.88 per pound of nominal GDP and +294.2 on real GDP.
 - With all four steps in, our solve does not match the run: nominal GDP is
   +58.5 away and real GDP +31.2. That remainder is not explained,
   and it is larger than before the generation costs changed (+38.5 and +9.8).

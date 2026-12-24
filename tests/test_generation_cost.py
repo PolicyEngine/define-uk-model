@@ -7,9 +7,9 @@ fitted number. Internal check against the cached run, never a held-out pass.
 
 Two things a reader should know. The forms were found on four files and then
 tested on all 30; that first test led to one amendment (public capital, below)
-and to three quarters being set aside. And on the fossil side the run seems to
-have a slip: it uses the non-fossil share and non-fossil capital. The form
-reproduces that; it does not say the run is right.
+and to three quarters being set aside. And the run's fossil cost uses
+the non-fossil share and non-fossil capital. The form reproduces that; whether
+it is intended is not known.
 """
 
 import pytest
@@ -152,3 +152,19 @@ def test_the_run_changes_rule_in_its_first_solved_quarter(files):
         assert _ratio(_registered(name), name, data, SIM_START - 1, "") > 1
         assert _ratio(printed, name, data, SIM_START, "") > 1
         assert _ratio(_registered(name), name, data, SIM_START, "") < 1
+
+
+@requires_cached_run
+def test_an_illiquidity_form_fits_but_is_not_adopted(files):
+    """Eq. (136) with each technology at its own rate on last quarter's
+    capital, and the subsidy added to inflows and also taken from outflows.
+    It fits the same quarters. Recorded only: it was found while looking at
+    the costs, no rivals were set out for it, and the model does not use it."""
+    form = lambda s, l, t, f: (
+        s["INTP_PS"] + s["ITAX_PS"] + s["DIVP_PS"] + s["GCF_PS"] - s["SUBS_PS"]
+        + s["delta_KPSNFF"] * l["K_PSNFF"] + s["delta_KPSFF"] * l["K_PSFF"]
+        + s["IBATR_PS"] + s["EQATR_PS"] + s["IC_PPS"] + s["IC_PSPS"]
+    ) / (s["GO_PS"] + s["INTR_PS"] + s["DIVR_PS"] + s["EQLTR_PS"]
+         + s["IBLTR_PS"] + s["SUBS_PS"])
+    assert _misses(form, "ILLIQ_PS", files) == BROKEN
+    assert "ILLIQ_PS" not in EMPIRICAL_FORMS

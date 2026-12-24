@@ -44,30 +44,30 @@
       "rows": [
         {
           "after": "none",
-          "nominal_gdp_per_pound": 0.221,
-          "cumulative_nominal_gdp_bn": 20.2,
+          "nominal_gdp_per_pound": 0.217,
+          "cumulative_nominal_gdp_bn": 19.8,
           "cumulative_real_gdp_bn": 293.8,
           "price_level_effect_2040Q4_pct": -0.81
         },
         {
           "after": "alpha_PP",
-          "nominal_gdp_per_pound": 2.218,
-          "cumulative_nominal_gdp_bn": 202.3,
+          "nominal_gdp_per_pound": 2.214,
+          "cumulative_nominal_gdp_bn": 202.0,
           "cumulative_real_gdp_bn": 225.9,
           "price_level_effect_2040Q4_pct": -0.24
         },
         {
           "after": "starting_markup",
-          "nominal_gdp_per_pound": 1.754,
-          "cumulative_nominal_gdp_bn": 160.0,
+          "nominal_gdp_per_pound": 1.75,
+          "cumulative_nominal_gdp_bn": 159.7,
           "cumulative_real_gdp_bn": 220.3,
           "price_level_effect_2040Q4_pct": -0.3
         },
         {
           "after": "subsidy",
-          "nominal_gdp_per_pound": 2.894,
-          "cumulative_nominal_gdp_bn": 264.0,
-          "cumulative_real_gdp_bn": 283.2,
+          "nominal_gdp_per_pound": 2.89,
+          "cumulative_nominal_gdp_bn": 263.6,
+          "cumulative_real_gdp_bn": 283.1,
           "price_level_effect_2040Q4_pct": -0.26
         },
         {
@@ -89,8 +89,8 @@
       "rows": [
         {
           "after": "none",
-          "nominal_gdp_per_pound": 0.221,
-          "cumulative_nominal_gdp_bn": 20.2,
+          "nominal_gdp_per_pound": 0.217,
+          "cumulative_nominal_gdp_bn": 19.8,
           "cumulative_real_gdp_bn": 293.8,
           "price_level_effect_2040Q4_pct": -0.81
         },
@@ -148,7 +148,7 @@
     },
     "subsidy": {
       "cumulative_nominal_gdp_bn": {
-        "min": 104.0,
+        "min": 103.9,
         "max": 104.3
       },
       "cumulative_real_gdp_bn": {
@@ -158,8 +158,8 @@
     },
     "investment_split": {
       "cumulative_nominal_gdp_bn": {
-        "min": -0.5,
-        "max": -0.4
+        "min": -0.1,
+        "max": 0.0
       },
       "cumulative_real_gdp_bn": {
         "min": 0.2,
@@ -169,27 +169,27 @@
   },
   "every_combination": {
     "none": {
-      "nominal_gdp_per_pound": 0.221,
-      "cumulative_nominal_gdp_bn": 20.2,
+      "nominal_gdp_per_pound": 0.217,
+      "cumulative_nominal_gdp_bn": 19.8,
       "cumulative_real_gdp_bn": 293.8,
       "price_level_effect_2040Q4_pct": -0.81
     },
     "alpha_PP": {
-      "nominal_gdp_per_pound": 2.218,
-      "cumulative_nominal_gdp_bn": 202.3,
+      "nominal_gdp_per_pound": 2.214,
+      "cumulative_nominal_gdp_bn": 202.0,
       "cumulative_real_gdp_bn": 225.9,
       "price_level_effect_2040Q4_pct": -0.24
     },
     "starting_markup": {
-      "nominal_gdp_per_pound": -0.273,
-      "cumulative_nominal_gdp_bn": -24.9,
+      "nominal_gdp_per_pound": -0.276,
+      "cumulative_nominal_gdp_bn": -25.2,
       "cumulative_real_gdp_bn": 287.4,
       "price_level_effect_2040Q4_pct": -0.88
     },
     "subsidy": {
-      "nominal_gdp_per_pound": 1.364,
-      "cumulative_nominal_gdp_bn": 124.5,
-      "cumulative_real_gdp_bn": 357.1,
+      "nominal_gdp_per_pound": 1.36,
+      "cumulative_nominal_gdp_bn": 124.1,
+      "cumulative_real_gdp_bn": 357.0,
       "price_level_effect_2040Q4_pct": -0.78
     },
     "investment_split": {
@@ -199,14 +199,14 @@
       "price_level_effect_2040Q4_pct": -0.81
     },
     "alpha_PP+starting_markup": {
-      "nominal_gdp_per_pound": 1.754,
-      "cumulative_nominal_gdp_bn": 160.0,
+      "nominal_gdp_per_pound": 1.75,
+      "cumulative_nominal_gdp_bn": 159.7,
       "cumulative_real_gdp_bn": 220.3,
       "price_level_effect_2040Q4_pct": -0.3
     },
     "alpha_PP+subsidy": {
-      "nominal_gdp_per_pound": 3.358,
-      "cumulative_nominal_gdp_bn": 306.3,
+      "nominal_gdp_per_pound": 3.354,
+      "cumulative_nominal_gdp_bn": 305.9,
       "cumulative_real_gdp_bn": 288.7,
       "price_level_effect_2040Q4_pct": -0.2
     },
@@ -217,8 +217,8 @@
       "price_level_effect_2040Q4_pct": -0.24
     },
     "starting_markup+subsidy": {
-      "nominal_gdp_per_pound": 0.87,
-      "cumulative_nominal_gdp_bn": 79.4,
+      "nominal_gdp_per_pound": 0.866,
+      "cumulative_nominal_gdp_bn": 79.0,
       "cumulative_real_gdp_bn": 350.6,
       "price_level_effect_2040Q4_pct": -0.84
     },
@@ -235,9 +235,9 @@
       "price_level_effect_2040Q4_pct": -0.78
     },
     "alpha_PP+starting_markup+subsidy": {
-      "nominal_gdp_per_pound": 2.894,
-      "cumulative_nominal_gdp_bn": 264.0,
-      "cumulative_real_gdp_bn": 283.2,
+      "nominal_gdp_per_pound": 2.89,
+      "cumulative_nominal_gdp_bn": 263.6,
+      "cumulative_real_gdp_bn": 283.1,
       "price_level_effect_2040Q4_pct": -0.26
     },
     "alpha_PP+starting_markup+investment_split": {
@@ -300,9 +300,9 @@
   },
   "electricity_price_instead_of_the_split": {
     "what": "The first three steps, with both solves reading the run's electricity price P_ELEC, each from its own file, in place of the investment split. Diagnosis only: an outcome of the run.",
-    "nominal_gdp_per_pound": 2.876,
-    "cumulative_nominal_gdp_bn": 262.4,
-    "cumulative_real_gdp_bn": 294.4,
+    "nominal_gdp_per_pound": 2.875,
+    "cumulative_nominal_gdp_bn": 262.3,
+    "cumulative_real_gdp_bn": 294.2,
     "price_level_effect_2040Q4_pct": -0.3
   }
 }

@@ -154,7 +154,7 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   emissions within 0.48%. Both GDP gaps are inside the 0.2% issue #17 asks
   for (nominal GDP only just), on an internal check: the forms come from the
   run they are compared with. One of them, the cost of fossil generation,
-  copies what looks like a slip in the run. Gas and oil prices and
+  follows the run in using non-fossil capital where the manual has fossil. Gas and oil prices and
   government investment follow the model's own price level, as they follow
   the upstream's in its files. The solve still reads the upstream's power
   subsidy and the spending that pays for it, which in the Baseline carry the

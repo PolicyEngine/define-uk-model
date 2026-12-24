@@ -413,10 +413,10 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
         / s["INTP_PS"],
     ),
     # The two generation costs (2026-12-24). The run does not follow the
-    # manual here, and on the fossil side what it does looks like a slip: the
-    # fossil cost carries the NON-fossil share and depreciates NON-fossil
-    # capital. This reproduces the run. It is not a claim that the run is
-    # right, and the manual registry keeps Eqs. (78)-(79) as printed.
+    # manual here: its fossil cost carries the NON-fossil share and
+    # depreciates NON-fossil capital. Whether that is intended is not known.
+    # This reproduces the run. It is not a claim that the run is right, and
+    # the manual registry keeps Eqs. (78)-(79) as printed.
     "COST_PSNFF": (
         "Eq. (78) with operating cost shared by last quarter's non-fossil "
         "share of generating capital, not of generation (beta_NFF). "

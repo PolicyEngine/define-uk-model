@@ -85,7 +85,8 @@ def _check(id_, value, unit, benchmark, path, test, note) -> dict:
 
 
 def _met(gap: dict, limit: float) -> str:
-    return "met" if gap["max_abs_gap"] < limit else "not met"
+    return ("inside on this internal check" if gap["max_abs_gap"] < limit
+            else "outside")
 
 
 def build() -> dict:

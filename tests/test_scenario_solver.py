@@ -401,9 +401,9 @@ def gpi_shocks(baseline_ref, gpi_ref):
 @requires_cached_run
 def test_gpi_shock_sign_and_unit_nominal_multiplier(gpi_shocks, baseline_ref, gpi_ref):
     """+100% of the GPI + Green Bonds green public investment path (cum
-    91.23bn): cum nominal GDP rises by the spending plus 0.41 of induced
+    91.23bn): cum nominal GDP rises by the spending plus 0.91 of induced
     power-sector investment (0.27 before the run's generation costs;
-    multiplier 1.005) because nothing else that
+    multiplier 1.010) because nothing else that
     would multiply it (households, NFC investment, imports) is solved in
     this closure. Until 2026-11-27 it was exactly 1.00: desired power
     investment, its split and its rationing sat at zero-parameter defaults
@@ -414,7 +414,7 @@ def test_gpi_shock_sign_and_unit_nominal_multiplier(gpi_shocks, baseline_ref, gp
                zip(gpi_ref[144:], baseline_ref[144:]))
     s = gpi_shocks["empirical", 1.0]
     assert d_sp == pytest.approx(91.23, abs=0.01)
-    assert s["GDP"] == pytest.approx(d_sp + 0.4146, abs=1e-3)
+    assert s["GDP"] == pytest.approx(d_sp + 0.9097, abs=1e-3)
     assert s["GDP"] == pytest.approx(s["GCF"], abs=1e-9)  # all of it investment
     assert 0 < s["GDP_R"] < s["GDP"]
     assert s["P"] > 0 and s["GO_PSR"] > 0 and s["P_ELEC"] > 0
@@ -428,16 +428,9 @@ def test_gpi_shock_is_linear(gpi_shocks, v, lin):
     assert s[1.0] / (2 * s[0.5]) == pytest.approx(1.0, abs=lin)
 
 
-_COSTS = "since the run's generation costs (2026-12-24); it was "
-
-
 @requires_cached_run
-@pytest.mark.parametrize("v,sym", [
-    pytest.param("GDP_R", 5e-3, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="8.2e-3 " + _COSTS + "2.8e-3")),
-    pytest.param("GO_PSR", 5e-3, marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError, reason="6.2e-3 " + _COSTS + "1.1e-3")),
-    ("P_ELEC", 5e-3), ("P", 3e-2)])
+@pytest.mark.parametrize("v,sym", [("GDP_R", 5e-3), ("GO_PSR", 5e-3),
+                                   ("P_ELEC", 5e-3), ("P", 3e-2)])
 def test_gpi_shock_is_symmetric(gpi_shocks, v, sym):
     """Nominal GDP is in the next three tests. Its symmetry was 1e-6 until 2026-11-27, when the response was
     the exogenous spending itself, exact by construction. It now includes
@@ -451,17 +444,14 @@ def test_gpi_shock_is_symmetric(gpi_shocks, v, sym):
 @requires_cached_run
 def test_gpi_nominal_gdp_shock_is_what_it_was_measured_to_be(gpi_shocks):
     """Runs whatever the strict expected failures around it do."""
-    for v, sym in (("GDP_R", 8.19e-3), ("GO_PSR", 6.19e-3)):
-        r = {k: gpi_shocks["empirical", k][v] for k in (-1.0, 1.0)}
-        assert -r[-1.0] / r[1.0] - 1 == pytest.approx(sym, abs=2e-5)
     s = {k: gpi_shocks["empirical", k]["GDP"] for k in (-1.0, -0.5, 0.5, 1.0)}
     assert s[-1.0] < s[-0.5] < 0 < s[0.5] < s[1.0]
-    assert s[1.0] / (2 * s[0.5]) - 1 == pytest.approx(-4.117e-4, abs=2e-7)
-    assert -s[-1.0] / s[1.0] - 1 == pytest.approx(6.4198e-3, abs=2e-7)
+    assert s[1.0] / (2 * s[0.5]) - 1 == pytest.approx(-8.364e-4, abs=2e-7)
+    assert -s[-1.0] / s[1.0] - 1 == pytest.approx(-2.7444e-3, abs=2e-7)
 
 
 @requires_cached_run
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="4.1e-4 since "
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="8.4e-4 since "
                    "the run's generation costs (2026-12-24); 1.5e-6 before")
 def test_gpi_nominal_gdp_shock_is_linear_within_1e_6(gpi_shocks):
     full, half = (gpi_shocks["empirical", k]["GDP"] for k in (1.0, 0.5))
@@ -469,7 +459,7 @@ def test_gpi_nominal_gdp_shock_is_linear_within_1e_6(gpi_shocks):
 
 
 @requires_cached_run
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="6.4e-3 since "
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="2.7e-3 since "
                    "the run's generation costs (2026-12-24); 6.1e-6 before")
 def test_gpi_nominal_gdp_shock_is_symmetric_within_2e_6(gpi_shocks):
     up, down = (gpi_shocks["empirical", k]["GDP"] for k in (1.0, -1.0))
