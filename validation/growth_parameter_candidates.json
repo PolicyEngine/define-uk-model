@@ -1,0 +1,32 @@
+{
+  "purpose": "Which other growth parameters, printed to 4 significant figures and compounded by our solve, are re-derived from their own printed exogenous column (issue #17). Written before any of them was derived and before the GDP gap was re-measured.",
+  "written": "2026-12-24",
+  "rule": [
+    "It is a growth parameter: it multiplies the variable's own lag, or adds to it, in every simulated quarter of our solve.",
+    "The solve uses it at 4 significant figures.",
+    "The variable it drives is exogenous: its equation reads no endogenous variable of the registry (checked by recording what each equation reads).",
+    "That variable is printed in its own column of Variables_*.csv."
+  ],
+  "procedure": "Derive each candidate from its own column only, by the method stated here. Put all of them in at once. Measure the baseline GDP gap once and report it, better or worse. No variant is tried afterwards.",
+  "candidates": [
+    {
+      "parameter": "ROW_Pg",
+      "equation": "(376), PF = ROW_Pg PF(-1)",
+      "column": "P_F",
+      "why": "The solve reads the quarterly growth factor from the RoW_Pg column, printed to 4 significant figures, and compounds it into the foreign price level, which sets import prices and the real exchange rate.",
+      "method": "In each quarter, P_F divided by P_F one quarter earlier. The product then follows the printed price level and its rounding does not accumulate. The path varies by quarter, so no constant is fitted."
+    }
+  ],
+  "already_derived": [
+    {"parameter": "ROW_Dg", "equation": "(372)", "column": "RoW_DR", "note": "1.00742, found on 2026-11-27."},
+    {"parameter": "g_LFOBR", "equation": "(39)", "column": "LF", "note": "Not printed. Already the ratio of consecutive LF values."}
+  ],
+  "ruled_out": [
+    {"parameter": "g_ETSB", "why": "The solve reads the price path P_ETSRB directly and never compounds the growth rate."},
+    {"parameter": "g_PETS_sce2", "why": "Acts only in the carbon-price scenario, not in the baseline."},
+    {"parameter": "TREND_betaHH", "why": "Its variable, beta_GCFHH, also reads two endogenous energy prices, so its column is not exogenous."},
+    {"parameter": "ROW_Pg0, ROW_PgLR", "why": "End points of the ROW_Pg path. The solve does not read them; it reads the path."},
+    {"parameter": "Depreciation and write-off rates", "why": "Not growth parameters, and the stocks they act on are endogenous."},
+    {"parameter": "Constants carried forward (ER, IADJ, nu, tax and contribution rates, housing retrofit conversion rates)", "why": "Their growth factor is exactly 1."}
+  ]
+}
