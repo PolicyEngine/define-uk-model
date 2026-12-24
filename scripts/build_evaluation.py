@@ -149,10 +149,17 @@ def build() -> dict:
     against = _no_benchmark("Cached run of the upstream model at commit "
                             + clean["upstream_commit"][:7])
     test = "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
+    ours = clean["run_price_level_read"]["solves"][
+        "none_and_the_subsidy_from_our_prices"]
     reads = (
-        "The solve reads one policy of the run after 2022Q4: its power "
-        "subsidy and the spending that pays for it. Gas and oil prices and "
-        "government investment follow our own price level, not the run's. ")
+        "Gas and oil prices and government investment follow our own price "
+        "level. The solve still reads the run's power subsidy and the "
+        "spending that pays for it, which in the Baseline carry the run's "
+        "price level; pricing them with ours leaves the gaps at "
+        f"{ours['GDP']['max_abs_gap']:.3%} (nominal GDP), "
+        f"{ours['GDP_R']['max_abs_gap']:.3%} (real GDP) and "
+        f"{ours['EMIS']['max_abs_gap']:.2%} (emissions), with the fitted "
+        "world-demand factor. ")
     for id_, solve, how in (
             ("cleanroom_gdp_gap_fitted", fitted,
              f"World demand grows by the fitted factor {factor['fitted']}."),
@@ -175,7 +182,7 @@ def build() -> dict:
         f"{e['worst_quarter']}), fitted world demand; "
         f"{e['cumulative_gap_2027_2040']:+} summed over 2027-2040. With the "
         f"printed factor it is {printed['EMIS']['max_abs_gap']}: the "
-        f"fitted factor does not bring every series closer. {INTERNAL}"))
+        f"fitted factor does not bring every series closer. {reads}{INTERNAL}"))
     checks.append(_check(
         "world_demand_factor", factor["fitted"], "quarterly growth factor",
         _no_benchmark(None),

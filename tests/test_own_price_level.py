@@ -58,11 +58,11 @@ def test_the_forms_are_the_real_path_times_our_producer_price():
 @requires_cached_run
 @pytest.mark.parametrize("name", REAL_PATHS)
 def test_the_real_path_is_the_same_in_all_30_files(name, files):
-    """Eleven different price paths, up to 25% apart by 2040, and one real
+    """Seventeen different price paths, up to 25% apart by 2040, and one real
     path. No other price fits, and neither does a one-quarter lag."""
     rows = list(files.values())
     assert len(rows) == 30
-    assert len({(r[170]["P_P"], r[215]["P_P"]) for r in rows}) == 11
+    assert len({tuple(r[t]["P_P"] for t in _SIM) for r in rows}) == 17
     column = COLUMNS[name]
     assert _disagreements(rows, column, "P_P") == 0
     assert _disagreements(rows, column, "P_P", lag=1) > 40
@@ -121,8 +121,13 @@ def test_the_columns_are_solved_with_the_producer_price_of_the_same_quarter():
     assert gap == pytest.approx(0.0058, abs=1e-4)
 
 
-def test_reading_the_runs_prices_had_not_flattered_the_gap():
-    """The committed measurement: our own price level against the run's."""
+def test_what_reading_the_runs_prices_was_worth():
+    """The committed measurement at the headline solve: reading the run's
+    prices is worth under 0.01 points on either GDP gap. It is worth 0.2
+    points on emissions, in the other direction. With the printed
+    world-demand factor it had flattered the emissions gap by 0.7 points
+    when the change was made (7.05% to 7.77%, before world price growth at
+    full precision; VALIDATION.md)."""
     results = json.loads((ROOT / "validation" / "cleanroom_results.json").read_text())
     ours = results["solves"]["fitted_world_demand"]
     runs = results["run_price_level_read"]["solves"]["all_three"]
