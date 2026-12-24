@@ -198,7 +198,7 @@ current figures.
 The manual calls gas and oil prices and government investment inputs. In the
 run each is a fixed real path times the producer price P_P of the same
 quarter. The quotient is one number per quarter in all 30 files, which have
-11 different price paths; no other price and no lag fits
+17 different price paths; no other price and no lag fits
 (`tests/test_own_price_level.py`). A solve that reads the nominal columns is
 therefore partly given the run's price level. The empirical registry now
 computes them from our own P_P (`empirical.ADDED_FORMS`). This was adopted
@@ -217,18 +217,25 @@ The table is with world price growth at full precision. When the change was
 made, before that, the first and fifth rows were 0.178% and 0.180% on nominal
 GDP.
 
-So the run's price level had not flattered the fit. An earlier version of
+When the change was made, our producer price was within 0.30% of the run's at
+the headline solve (0.58% now), and reading the run's prices was worth under 0.01 points on either GDP gap. With
+the printed world-demand factor it had flattered the emissions gap by 0.7
+points (7.05% to 7.77%). An earlier version of
 this section held each column at its 2022Q4 value and concluded that the
 nominal fit rests on the gas price. That was a stress test, since 2022Q4 is
 the gas price peak, and not a measure of the leak. The real paths are still
 inputs from the run, the same in all its files.
 
+One gap got worse with §3.1 and §3.4 held at the run: the electricity price,
+0.434% to 0.460%.
+
 There is no loop inside the quarter: Eq. (49) sets P_P from last quarter's
 costs, so fuel prices move P_P one quarter later. No column with an equation
 is read (`test_the_solve_does_not_read_the_runs_outcomes`). The solve still
-reads the power subsidy and the spending that pays for it, which are the
-run's policy. They follow P_P only in the files without a power policy, so
-the printed values do not settle one form.
+reads the run's power subsidy and the spending that pays for it, which in the
+Baseline carry the run's price level; pricing them with ours leaves the gaps
+at 0.296% and 0.562%. They follow P_P only in the files without a power
+policy, so the printed values do not settle one form.
 
 ### What is still not reproduced
 
