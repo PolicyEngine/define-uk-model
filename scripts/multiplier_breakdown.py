@@ -41,6 +41,11 @@ OUT = ROOT / "validation" / "multiplier_breakdown.json"
 FILES = {"baseline": "gvt_investment/Variables_Baseline.csv",
          "policy": "gvt_investment/Variables_GPI + Green Bonds.csv"}
 WINDOW_START = 160  # 2027Q1
+SEEN_UNTIL = 180  # 2032Q1, when the first file's ban starts
+WITNESSES = {
+    "ban_that_starts_in_2032": "power_sector_regulation/no_forward_guidance/"
+                               "Variables_Fossil Fuel Ban.csv",
+    "housing_regulation": "housing_regulation/Variables_Housing Regulation.csv"}
 
 STEPS = {
     "alpha_PP": {
@@ -131,6 +136,31 @@ def measure() -> dict:
             adds[step][measure_] = {"min": round(min(parts), 1),
                                     "max": round(max(parts), 1)}
 
+    # The file differences with no policy at all, against the two policy files
+    # that show them through 2031: one whose policy does nothing before 2032,
+    # and one with an active policy (tests/test_alpha_pp_confound.py).
+    def summed(policy, base, end) -> dict:
+        return {f"cumulative_{k}_gdp_bn": round(sum(
+            policy[t][v] - base[t][v] for t in range(WINDOW_START, end)), 1)
+            for k, v in (("nominal", "GDP"), ("real", "GDP_R"))}
+    other_alpha = {"alpha_PP": PARAMETERS["alpha_PPLR"]}
+    differences = {"alpha_PP": solve(**other_alpha),
+                   "alpha_PP+starting_markup": solve(other_start, **other_alpha)}
+    seen = {}
+    for name, f in WITNESSES.items():
+        rows = load_reference(root / f)
+        own = load_reference((root / f).with_name("Variables_Baseline.csv"))
+        seen[name] = summed(rows, own, SEEN_UNTIL)
+    no_policy = {
+        "what": "The two file differences with no policy at all. Ours are "
+                "solved; the run's are read from two policy files, which "
+                "show them through 2031 only.",
+        "ours_2027_2031": {k: summed(p, bases[False], SEEN_UNTIL)
+                           for k, p in differences.items()},
+        "ours_2027_2040": {k: summed(p, bases[False], len(ref))
+                           for k, p in differences.items()},
+        "run_2027_2031": seen}
+
     no_split = ("alpha_PP", "starting_markup", "subsidy")
     return {
         "generator": "scripts/multiplier_breakdown.py",
@@ -149,6 +179,7 @@ def measure() -> dict:
         "orders": orders,
         "what_each_step_adds_over_all_orders": adds,
         "every_combination": combos,
+        "without_the_policy": no_policy,
         "electricity_price_instead_of_the_split": {
             "what": "The first three steps, with both solves reading the "
                     "run's electricity price P_ELEC, each from its own file, "
