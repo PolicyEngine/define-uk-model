@@ -150,9 +150,9 @@ def build() -> dict:
                             + clean["upstream_commit"][:7])
     test = "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
     reads = (
-        "The solve reads five outcomes of the run after 2022Q4: gas and oil "
-        "prices, government investment, green public spending and the power "
-        "subsidy. ")
+        "The solve reads one policy of the run after 2022Q4: its power "
+        "subsidy and the spending that pays for it. Gas and oil prices and "
+        "government investment follow our own price level, not the run's. ")
     for id_, solve, how in (
             ("cleanroom_gdp_gap_fitted", fitted,
              f"World demand grows by the fitted factor {factor['fitted']}."),

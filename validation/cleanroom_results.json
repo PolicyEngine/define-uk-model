@@ -1,6 +1,6 @@
 {
   "generator": "scripts/measure_cleanroom.py",
-  "what": "Clean-room whole-model baseline (empirical forms, no variable with an equation held) against the cached run, reading five outcomes of the run as inputs (run_outcomes_held_at_2022Q4). Internal check only.",
+  "what": "Clean-room whole-model baseline (empirical forms, no variable with an equation held) against the cached run. It reads the run's power subsidy and no other outcome of the run after 2022Q4. Internal check only.",
   "upstream_commit": "846081a580a6033159d5c421632ad8f0b30d0ded",
   "file": "gvt_investment/Variables_Baseline.csv",
   "quarters": "2023Q1-2040Q4",
@@ -18,44 +18,44 @@
   "solves": {
     "fitted_world_demand": {
       "GDP": {
-        "max_abs_gap": 0.0018,
-        "worst_quarter": "2038Q1",
-        "signed_gap_worst_quarter": -0.0018,
-        "signed_gap_2040Q4": 0.00118
+        "max_abs_gap": 0.00178,
+        "worst_quarter": "2032Q4",
+        "signed_gap_worst_quarter": 0.00178,
+        "signed_gap_2040Q4": 0.00125
       },
       "GDP_R": {
-        "max_abs_gap": 0.00557,
+        "max_abs_gap": 0.00559,
         "worst_quarter": "2039Q2",
-        "signed_gap_worst_quarter": -0.00557,
-        "signed_gap_2040Q4": -0.0043
+        "signed_gap_worst_quarter": -0.00559,
+        "signed_gap_2040Q4": -0.00429
       },
       "EMIS": {
-        "max_abs_gap": 0.08915,
+        "max_abs_gap": 0.08868,
         "worst_quarter": "2040Q4",
-        "signed_gap_worst_quarter": 0.08915,
-        "signed_gap_2040Q4": 0.08915,
-        "cumulative_gap_2027_2040": 0.03575
+        "signed_gap_worst_quarter": 0.08868,
+        "signed_gap_2040Q4": 0.08868,
+        "cumulative_gap_2027_2040": 0.03634
       }
     },
     "printed_world_demand": {
       "GDP": {
-        "max_abs_gap": 0.03457,
+        "max_abs_gap": 0.0346,
         "worst_quarter": "2040Q4",
-        "signed_gap_worst_quarter": -0.03457,
-        "signed_gap_2040Q4": -0.03457
+        "signed_gap_worst_quarter": -0.0346,
+        "signed_gap_2040Q4": -0.0346
       },
       "GDP_R": {
-        "max_abs_gap": 0.0171,
+        "max_abs_gap": 0.01734,
         "worst_quarter": "2040Q2",
-        "signed_gap_worst_quarter": -0.0171,
-        "signed_gap_2040Q4": -0.01705
+        "signed_gap_worst_quarter": -0.01734,
+        "signed_gap_2040Q4": -0.01729
       },
       "EMIS": {
-        "max_abs_gap": 0.0705,
+        "max_abs_gap": 0.0777,
         "worst_quarter": "2040Q2",
-        "signed_gap_worst_quarter": 0.0705,
-        "signed_gap_2040Q4": 0.07021,
-        "cumulative_gap_2027_2040": 0.02754
+        "signed_gap_worst_quarter": 0.0777,
+        "signed_gap_2040Q4": 0.07761,
+        "cumulative_gap_2027_2040": 0.03146
       }
     },
     "printed_markup": {
@@ -101,161 +101,112 @@
       }
     }
   },
-  "run_outcomes_held_at_2022Q4": {
-    "what": "The solve reads these columns of the run in every quarter, and they are outcomes of the run: they differ between its files. Each is held here at its 2022Q4 value instead. No equation of the manual gives them.",
-    "held_at": {
-      "SUBS_PS": 0.0,
-      "SPEND_GVTPS": 0.0,
-      "P_GAS": 0.06182,
-      "P_OIL": 0.05404,
-      "GCF_GVTBASE": 20.76
-    },
+  "run_price_level_read": {
+    "what": "The run computes these nominal columns as a fixed real path times its own producer price. The headline solve uses the real path and our price. Here the run's nominal column is read instead, one at a time and together: how much each one flattered the gap. The last entry goes the other way and also prices the Baseline's power subsidy with our prices.",
     "solves": {
-      "SUBS_PS": {
-        "GDP": {
-          "max_abs_gap": 0.00335,
-          "worst_quarter": "2032Q4",
-          "signed_gap_worst_quarter": 0.00335,
-          "signed_gap_2040Q4": 0.00318
-        },
-        "GDP_R": {
-          "max_abs_gap": 0.00445,
-          "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00445,
-          "signed_gap_2040Q4": -0.00337
-        },
-        "EMIS": {
-          "max_abs_gap": 0.10102,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.10102,
-          "signed_gap_2040Q4": 0.10102,
-          "cumulative_gap_2027_2040": 0.03874
-        }
-      },
-      "SPEND_GVTPS": {
-        "GDP": {
-          "max_abs_gap": 0.00216,
-          "worst_quarter": "2038Q1",
-          "signed_gap_worst_quarter": -0.00216,
-          "signed_gap_2040Q4": 0.00101
-        },
-        "GDP_R": {
-          "max_abs_gap": 0.00801,
-          "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00801,
-          "signed_gap_2040Q4": -0.00726
-        },
-        "EMIS": {
-          "max_abs_gap": 0.1548,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.1548,
-          "signed_gap_2040Q4": 0.1548,
-          "cumulative_gap_2027_2040": 0.06972
-        }
-      },
       "P_GAS": {
         "GDP": {
-          "max_abs_gap": 0.05407,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.05407,
-          "signed_gap_2040Q4": 0.05407
+          "max_abs_gap": 0.0018,
+          "worst_quarter": "2032Q4",
+          "signed_gap_worst_quarter": 0.0018,
+          "signed_gap_2040Q4": 0.00129
         },
         "GDP_R": {
-          "max_abs_gap": 0.02115,
-          "worst_quarter": "2025Q3",
-          "signed_gap_worst_quarter": -0.02115,
-          "signed_gap_2040Q4": -0.00506
+          "max_abs_gap": 0.00554,
+          "worst_quarter": "2039Q2",
+          "signed_gap_worst_quarter": -0.00554,
+          "signed_gap_2040Q4": -0.00424
         },
         "EMIS": {
-          "max_abs_gap": 0.12635,
-          "worst_quarter": "2027Q1",
-          "signed_gap_worst_quarter": -0.12635,
-          "signed_gap_2040Q4": 0.12206,
-          "cumulative_gap_2027_2040": -0.01724
+          "max_abs_gap": 0.08876,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.08876,
+          "signed_gap_2040Q4": 0.08876,
+          "cumulative_gap_2027_2040": 0.03615
         }
       },
       "P_OIL": {
         "GDP": {
-          "max_abs_gap": 0.00198,
-          "worst_quarter": "2038Q1",
-          "signed_gap_worst_quarter": -0.00198,
-          "signed_gap_2040Q4": 0.00102
+          "max_abs_gap": 0.00178,
+          "worst_quarter": "2032Q4",
+          "signed_gap_worst_quarter": 0.00178,
+          "signed_gap_2040Q4": 0.00124
         },
         "GDP_R": {
-          "max_abs_gap": 0.00585,
+          "max_abs_gap": 0.00559,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00585,
-          "signed_gap_2040Q4": -0.0046
+          "signed_gap_worst_quarter": -0.00559,
+          "signed_gap_2040Q4": -0.00429
         },
         "EMIS": {
-          "max_abs_gap": 0.20493,
+          "max_abs_gap": 0.08915,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.20493,
-          "signed_gap_2040Q4": 0.20493,
-          "cumulative_gap_2027_2040": 0.02447
+          "signed_gap_worst_quarter": 0.08915,
+          "signed_gap_2040Q4": 0.08915,
+          "cumulative_gap_2027_2040": 0.03592
         }
       },
       "GCF_GVTBASE": {
         "GDP": {
-          "max_abs_gap": 0.01229,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.01229,
-          "signed_gap_2040Q4": 0.01229
+          "max_abs_gap": 0.00185,
+          "worst_quarter": "2038Q1",
+          "signed_gap_worst_quarter": -0.00185,
+          "signed_gap_2040Q4": 0.00114
         },
         "GDP_R": {
-          "max_abs_gap": 0.01831,
+          "max_abs_gap": 0.00563,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.01831,
-          "signed_gap_2040Q4": -0.01746
+          "signed_gap_worst_quarter": -0.00563,
+          "signed_gap_2040Q4": -0.00435
         },
         "EMIS": {
-          "max_abs_gap": 0.07966,
+          "max_abs_gap": 0.08863,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.07966,
-          "signed_gap_2040Q4": 0.07966,
-          "cumulative_gap_2027_2040": 0.02832
+          "signed_gap_worst_quarter": 0.08863,
+          "signed_gap_2040Q4": 0.08863,
+          "cumulative_gap_2027_2040": 0.03636
         }
       },
-      "the_first_four": {
+      "all_three": {
         "GDP": {
-          "max_abs_gap": 0.05595,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.05595,
-          "signed_gap_2040Q4": 0.05595
+          "max_abs_gap": 0.0018,
+          "worst_quarter": "2038Q1",
+          "signed_gap_worst_quarter": -0.0018,
+          "signed_gap_2040Q4": 0.00118
         },
         "GDP_R": {
-          "max_abs_gap": 0.02106,
-          "worst_quarter": "2025Q3",
-          "signed_gap_worst_quarter": -0.02106,
-          "signed_gap_2040Q4": -0.00587
+          "max_abs_gap": 0.00557,
+          "worst_quarter": "2039Q2",
+          "signed_gap_worst_quarter": -0.00557,
+          "signed_gap_2040Q4": -0.0043
         },
         "EMIS": {
-          "max_abs_gap": 0.28232,
+          "max_abs_gap": 0.08915,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.28232,
-          "signed_gap_2040Q4": 0.28232,
-          "cumulative_gap_2027_2040": 0.00341
+          "signed_gap_worst_quarter": 0.08915,
+          "signed_gap_2040Q4": 0.08915,
+          "cumulative_gap_2027_2040": 0.03575
         }
       },
-      "all_five": {
+      "none_and_the_subsidy_from_our_prices": {
         "GDP": {
-          "max_abs_gap": 0.0692,
-          "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.0692,
-          "signed_gap_2040Q4": 0.0692
+          "max_abs_gap": 0.00179,
+          "worst_quarter": "2032Q4",
+          "signed_gap_worst_quarter": 0.00179,
+          "signed_gap_2040Q4": 0.00125
         },
         "GDP_R": {
-          "max_abs_gap": 0.02425,
-          "worst_quarter": "2037Q4",
-          "signed_gap_worst_quarter": -0.02425,
-          "signed_gap_2040Q4": -0.0209
+          "max_abs_gap": 0.00559,
+          "worst_quarter": "2039Q2",
+          "signed_gap_worst_quarter": -0.00559,
+          "signed_gap_2040Q4": -0.00429
         },
         "EMIS": {
-          "max_abs_gap": 0.25463,
+          "max_abs_gap": 0.08867,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.25463,
-          "signed_gap_2040Q4": 0.25463,
-          "cumulative_gap_2027_2040": -0.01066
+          "signed_gap_worst_quarter": 0.08867,
+          "signed_gap_2040Q4": 0.08867,
+          "cumulative_gap_2027_2040": 0.03637
         }
       }
     }

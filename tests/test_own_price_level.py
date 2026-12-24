@@ -7,7 +7,9 @@ from the solved P_P instead. The form is settled by the printed values alone
 (24 December 2026, committed before any solve with it).
 """
 
+import json
 import math
+from pathlib import Path
 
 import pytest
 
@@ -16,6 +18,7 @@ from define_uk.model.scenario import REAL_PATHS, load_reference
 from define_uk.scenarios import _TABLES, _run_root
 from test_oracle import requires_cached_run
 
+ROOT = Path(__file__).resolve().parents[1]
 _SIM = range(144, 216)
 COLUMNS = {"P_GAS": "P_GAS", "P_OIL": "P_OIL", "GCF_GVTBASE": "GCF_GVT"}
 
@@ -82,3 +85,55 @@ def test_the_subsidy_is_a_real_path_only_where_no_power_policy_acts(files):
         assert _disagreements(plain, column, "P_P", quarters=policy) == 0
         assert _disagreements(plain, column, "P", quarters=policy) > 40
         assert _disagreements(files.values(), column, "P_P", quarters=policy) > 40
+
+
+@requires_cached_run
+def test_the_columns_are_solved_with_the_producer_price_of_the_same_quarter():
+    """No silent lag, and no loop inside the quarter. Eq. (49) sets P_P from
+    last quarter's unit cost and mark-up, so P_P reads nothing solved in the
+    same quarter. The three columns read that P_P, and feed costs, which move
+    P_P one quarter later. solve_path raises if a quarter does not converge;
+    here every equation is also evaluated again on the solved path."""
+    from define_uk.model.scenario import scenario_inputs, solve_path
+    from define_uk.model.sectors import build_registry
+    from test_oracle import ALPHA_PP_BASELINE_RUN, _Recorder
+
+    ref = scenario_inputs(load_reference(
+        _run_root() / _TABLES / "gvt_investment" / "Variables_Baseline.csv"))
+    registry = build_registry("empirical")
+    registry_without = [eq for eq in registry if eq.name != "alpha_PP"]
+    path = solve_path(registry, ref, overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
+    solved = {eq.name: eq for eq in registry_without}  # alpha_PP is set
+    seen: set = set()
+    solved["P_P"].func(_Recorder(path[160], seen, "s"), _Recorder(path[159], seen, "l"))
+    assert not {k for tag, k in seen if tag == "s"} & set(solved)
+    assert ("l", "UC") in seen
+    assert {"P_GAS", "P_OIL"} & _reads(solved["P_NELEC"], path)
+    for t in _SIM:
+        for name in REAL_PATHS:
+            assert path[t][name] == pytest.approx(
+                ref[t][f"{name}_REAL"] * path[t]["P_P"], rel=1e-12), (name, t)
+        for name, eq in solved.items():
+            again = eq.func(path[t], path[t - 1])
+            assert again == pytest.approx(path[t][name], rel=1e-8, abs=1e-6), (name, t)
+    # Not the run's price level: ours is up to 0.30% off it.
+    gap = max(abs(path[t]["P_P"] / ref[t]["P_P"] - 1) for t in _SIM)
+    assert gap == pytest.approx(0.0030, abs=1e-4)
+
+
+def test_reading_the_runs_prices_had_not_flattered_the_gap():
+    """The committed measurement: our own price level against the run's."""
+    results = json.loads((ROOT / "validation" / "cleanroom_results.json").read_text())
+    ours = results["solves"]["fitted_world_demand"]
+    runs = results["run_price_level_read"]["solves"]["all_three"]
+    assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00178, 0.0018)
+    assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00559, 0.00557)
+    assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.08868, 0.08915)
+
+
+def _reads(eq, path):
+    from test_oracle import _Recorder
+
+    seen: set = set()
+    eq.func(_Recorder(path[160], seen, "s"), _Recorder(path[159], seen, "l"))
+    return {k for _, k in seen}
