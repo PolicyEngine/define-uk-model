@@ -86,8 +86,8 @@ def test_the_one_measurement_is_reported_as_it_came_out():
     """World prices are the one candidate. Putting its own column's growth
     in moved the nominal GDP gap from 1.232% to 1.260% (real GDP 1.402%
     both times), with Eq. (49) as printed: slightly worse, so it does
-    not explain the residual. Nothing else was tried, and the default solve
-    does not use it."""
+    not explain the residual. Nothing else was tried. The default solve has
+    used it since, for its derivation and not for this result."""
     assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
     solves = json.loads(
         (ROOT / "validation" / "cleanroom_results.json").read_text())["solves"]
@@ -108,3 +108,54 @@ def test_printed_world_price_growth_drifts_from_the_printed_price_level():
         solved *= printed[t]
         worst = max(worst, abs(solved / level[t] - 1))
     assert worst == pytest.approx(0.0056, abs=1e-4)
+
+
+# --- used by the default solve since 24 December 2026 ---------------------
+# Decided on its derivation: it met the four conditions of the rule above,
+# which was written first, and g_LFOBR is already derived the same way.
+
+
+def test_the_solve_uses_the_derived_world_price_growth():
+    from define_uk.model.scenario import scenario_inputs
+
+    rows = [{"P_F": 1.0, "RoW_Pg": 1.007}, {"P_F": 1.01, "RoW_Pg": 1.007}]
+    assert scenario_inputs(rows)[1]["ROW_Pg"] == pytest.approx(1.01)
+    # A reference that already carries the registry's name keeps its value.
+    rows[1]["ROW_Pg"] = 1.5
+    assert scenario_inputs(rows)[1]["ROW_Pg"] == 1.5
+
+
+@requires_cached_run
+def test_world_prices_are_an_input_and_both_columns_agree():
+    """P_F is the same in all 30 files, so no policy moves it: it is an
+    input of the run, not an outcome. And P_F / P_F(-1) agrees with the
+    run's own RoW_Pg in every quarter, to what printing both allows, so it
+    is that parameter with more figures and not another one."""
+    files = sorted((_run_root() / _TABLES).rglob("Variables_*.csv"))
+    level = derived.read_column(files[0], "P_F")
+    assert len(files) == 30
+    for f in files:
+        assert derived.read_column(f, "P_F") == level
+        ratio = derived.world_price_growth(f)
+        printed = derived.read_column(f, "RoW_Pg")
+        for t in range(derived.SIM_START, QUARTERS):
+            # half a unit of the 4th figure of each of the three numbers
+            bound = 5e-4 * (1 / level[t] + 1 / level[t - 1] + 1 / printed[t])
+            assert abs(ratio[t] / printed[t] - 1) <= bound, (f, t)
+
+
+@requires_cached_run
+def test_the_solved_world_price_now_returns_its_own_column():
+    """By construction: Eq. (376) then rebuilds P_F, so the foreign price
+    level is an input and no longer tests anything about the model."""
+    from define_uk.model.registry import Registry
+    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+    from define_uk.model.sectors import build_registry
+
+    ref = scenario_inputs(load_reference(
+        _run_root() / _TABLES / "gvt_investment" / "Variables_Baseline.csv"))
+    only = Registry()
+    only.add(next(e for e in build_registry() if e.name == "PF"))
+    path = solve_path(only, ref)
+    for t in range(derived.SIM_START, QUARTERS):
+        assert path[t]["PF"] == pytest.approx(ref[t]["P_F"], rel=1e-9)

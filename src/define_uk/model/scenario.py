@@ -134,8 +134,11 @@ def scenario_inputs(
     (``power.POLICY_DEFAULTS``, unless the reference prints them); the OBR
     labour-force growth factor g_LFOBR = LF_t / LF_{t-1}, recovered from
     the reference's own LF by inverting Eq. (39) (the OBR series is an input
-    the CSVs do not print); the power-sector depreciation rate δ_KPS from
-    δ_KPSFF (power.MANUAL_GAPS["delta_KPS"]); and seeds for the two §3.3.2
+    the CSVs do not print); the foreign price growth factor ROW_Pg = P_F /
+    P_F(-1), recovered in the same way from the exogenous P_F by inverting
+    Eq. (376), because the printed RoW_Pg has too few figures to compound
+    (validation/growth_parameter_candidates.json); the power-sector
+    depreciation rate δ_KPS from δ_KPSFF (power.MANUAL_GAPS["delta_KPS"]); and seeds for the two §3.3.2
     expectation variables the CSVs do not print, Eu_PS = Fu_PS = u_PS (what
     Eqs. (88)-(89) return with CRED = 0 and no ban).
     """
@@ -150,6 +153,8 @@ def scenario_inputs(
         r["t_PS"] = float(t)
         if t > 0 and "LF" in r and "g_LFOBR" not in row:
             r["g_LFOBR"] = r["LF"] / reference[t - 1]["LF"]
+        if t > 0 and "P_F" in row and "ROW_Pg" not in row:
+            r["ROW_Pg"] = row["P_F"] / reference[t - 1]["P_F"]
         if "delta_KPSFF" in r:
             r.setdefault("delta_KPS", r["delta_KPSFF"])
         if "u_PS" in r:
