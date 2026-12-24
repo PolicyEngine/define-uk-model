@@ -72,7 +72,7 @@ def _manual(value, locator, quote) -> dict:
             "quote": quote, "opened": OPENED, "approx": False}
 
 
-def _no_benchmark(source: str) -> dict:
+def _no_benchmark(source: str | None) -> dict:
     return {"kind": "none", "value": None, "low": None, "high": None,
             "source": source, "locator": None, "url": None, "quote": None,
             "opened": None, "approx": False}
@@ -114,16 +114,16 @@ def build() -> dict:
     ons = outturns["real_gdp_growth_2025"]
     checks.append(_check(
         "baseline_gdp_growth_2025", float(growth["run"]), "% a year",
-        _manual(published("real_gdp_growth_pct", "Real GDP growth", 2025),
-                "Table 4, p. 50, 2025 column",
-                "Real GDP growth (%) 4.96 2.35 2.01 2.35 0.71"),
+        _no_benchmark(None),
         scorecard, "tests/test_replication_baseline.py",
         f"Regression pin, not a pass. The +/-{growth['tolerance_abs']}pp band "
         f"was set at this cell's own miss ({growth['gap']}pp), so it matches "
-        "by construction. The value is the cached upstream run and the "
-        "benchmark is its authors' own table, both growth of the annual mean "
-        f"of real GDP. The outturn was {ons['external']}% (ONS): this is not "
-        f"a forecast. {ALPHA_PP}"))
+        "by construction and has no benchmark. The outturn was "
+        f"{ons['external']}% (ONS): this is not a forecast. For reference, the "
+        "authors' own table prints "
+        f"{published('real_gdp_growth_pct', 'Real GDP growth', 2025)}% "
+        "(Manual v1.1, Table 4, p. 50). Growth is of the annual mean of real "
+        f"GDP. {ALPHA_PP}"))
 
     for horizon, year in HORIZONS.items():
         cell = cells["emissions_mtco2e_yr", str(year)]
@@ -134,7 +134,9 @@ def build() -> dict:
                     f"Table 4, p. 50, {year} column",
                     "Total emissions (MT CO2e/year) 407.32 381.76 324.37 "
                     "367.10 25.46"),
-            scorecard, "tests/test_replication_baseline.py",
+            scorecard,
+            "tests/test_replication_baseline.py::"
+            "test_emissions_divergence_from_table_4_does_not_widen",
             f"Horizon: {year}. The benchmark is external to this repository "
             "but not to the model: it is the DEFINE authors' own published "
             "baseline, so this tests whether the cached run reproduces their "
@@ -172,14 +174,14 @@ def build() -> dict:
         f"fitted factor does not bring every series closer. {INTERNAL}"))
     checks.append(_check(
         "world_demand_factor", factor["fitted"], "quarterly growth factor",
-        _manual(factor["printed"], "Table 5, p. 54, RoWDg; Eq. (372), p. 46",
-                "Free 1.007 Taken as a reasonable estimate"),
+        _no_benchmark(None),
         results,
         "tests/test_oracle.py::"
         "test_world_demand_growth_is_finer_than_the_printed_parameter",
-        "Fitted to the cached run's export-demand column (ROW_DR), so its "
-        "agreement with that column is not evidence. The benchmark is the "
-        "manual's value, printed to 4 significant figures. The unfitted GDP "
+        "Fitted to the cached run's rest-of-world real demand column "
+        "(ROW_DR), so its agreement with that column is not evidence, and it "
+        f"has no benchmark. The manual prints {factor['printed']} to 4 "
+        "significant figures (Table 5, p. 54; Eq. (372), p. 46). The unfitted GDP "
         "gap is reported next to the fitted one."))
 
     exo = [r for r in cells.values() if r["variable"] in EXOGENOUS]

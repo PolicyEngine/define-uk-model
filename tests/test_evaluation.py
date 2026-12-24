@@ -82,6 +82,16 @@ def test_cleanroom_rows_are_never_offered_as_validation(by_id):
         assert "not a held-out pass" in c["note"]
 
 
+def test_only_the_emissions_rows_have_a_benchmark(by_id):
+    """The registry names none for the others; the figures they are read
+    against stay in the notes."""
+    assert {i for i, c in by_id.items() if c["benchmark"]["kind"] != "none"} == {
+        "baseline_emissions_near", "baseline_emissions_mid", "baseline_emissions_far"}
+    growth = by_id["baseline_gdp_growth_2025"]["note"]
+    assert "1.31% (ONS)" in growth and "4.96%" in growth
+    assert "1.007 " in by_id["world_demand_factor"]["note"]
+
+
 def test_the_known_limits_travel_with_the_rows(by_id):
     assert "band was set at this cell's own miss" in by_id["baseline_gdp_growth_2025"]["note"]
     for horizon in ("near", "mid", "far"):

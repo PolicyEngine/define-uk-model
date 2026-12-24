@@ -362,10 +362,10 @@ def _registered(name):
 
 _GPI_FILE = "gvt_investment/Variables_GPI + Green Bonds.csv"
 # 2026-11-27 (issue #17, round 2). Until then these were DIVERGENT ("form
-# not known") or, for GCF_PSD, listed as not evaluable. Seven are the
+# not known") or, for GCF_PSD, listed as not evaluable. Six are the
 # manual's printed equation at the parameter values the run itself prints
-# (empirical.RUN_PARAMETERS), an eighth (ROW_DR) at the value its printed
-# path implies; six are forms. value[1] says which.
+# (empirical.RUN_PARAMETERS), CR_PS is it with slopes borrowed from the NFC
+# equation, and ROW_DR at the value its printed path implies; six are forms. value[1] says which.
 ORACLE_FORMS.update({
     "SOCB_GVT": (
         ALL_FILES,
@@ -722,7 +722,8 @@ def _parameter_rows():
 
 @requires_cached_run
 def test_run_parameters_are_what_the_cached_files_print():
-    """The finding behind seven of the forms: the run does not use Table 5
+    """The finding behind six of the forms (and part of CR_PS, which also
+    borrows the NFC slopes): the run does not use Table 5
     throughout. Its own parameter files print eight values that differ from
     Table 5 in every file (plus alpha_PPLR in the Baseline files, issue
     #20) and three behavioural coefficients Table 5 omits.
