@@ -160,9 +160,9 @@ def build() -> dict:
             id_, g["max_abs_gap"], "share", against, results, test,
             f"Largest absolute gap in nominal GDP over {clean['quarters']} "
             f"(in {g['worst_quarter']}); {g['signed_gap_2040Q4']:+} in 2040Q4. "
-            f"Real GDP: {r['max_abs_gap']}. {how} Milestone 2 gate "
-            f"(0.2%, issue #17): {_met(g, 0.002)}. Easier 1% mark: "
-            f"{_met(g, 0.01)}. {INTERNAL}"))
+            f"Real GDP: {r['max_abs_gap']}. {how} Milestone 2 asks for "
+            "0.2% on both (issue #17). Nominal GDP: "
+            f"{_met(g, 0.002)}. Real GDP: {_met(r, 0.002)}. {INTERNAL}"))
     e = fitted["EMIS"]
     checks.append(_check(
         "cleanroom_emissions_gap", e["max_abs_gap"], "share", against, results,

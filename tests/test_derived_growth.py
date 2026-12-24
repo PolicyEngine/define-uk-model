@@ -84,7 +84,8 @@ def test_world_price_growth_reads_only_the_price_column(tmp_path):
 
 def test_the_one_measurement_is_reported_as_it_came_out():
     """World prices are the one candidate. Putting its own column's growth
-    in moved the GDP gap from 1.232% to 1.260%: slightly worse, so it does
+    in moved the nominal GDP gap from 1.232% to 1.260% (real GDP 1.402%
+    both times), with Eq. (49) as printed: slightly worse, so it does
     not explain the residual. Nothing else was tried, and the default solve
     does not use it."""
     assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
