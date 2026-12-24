@@ -156,7 +156,8 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   parameter values the upstream run prints, one (power-sector credit
   rationing) borrows the slopes of the non-financial-corporation equation,
   and one uses a world-demand growth factor (1.00742) fitted to the run's
-  printed world-demand path.
+  printed world-demand path. That fitted factor helps GDP and worsens emissions:
+  with the printed 1.007 the gaps are 3.4% on GDP and 7.4% on emissions.
   Protocol: [REIMPLEMENTATION.md](REIMPLEMENTATION.md).
 - **Local only:** nothing is hosted and the upstream is never redistributed
   ([LICENSE-STATUS.md](LICENSE-STATUS.md)).
