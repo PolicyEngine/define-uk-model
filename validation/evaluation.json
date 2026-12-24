@@ -103,7 +103,7 @@
     {
       "id": "cleanroom_gdp_gap_fitted",
       "role": "internal_check",
-      "value": 0.00295,
+      "value": 0.00297,
       "unit": "share",
       "interval": null,
       "benchmark": {
@@ -122,12 +122,12 @@
         "path": "validation/cleanroom_results.json",
         "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
       },
-      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); +0.00295 in 2040Q4. Real GDP: 0.00564. World demand grows by the fitted factor 1.00742. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); +0.00297 in 2040Q4. Real GDP: 0.00562. World demand grows by the fitted factor 1.00742. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. The solve reads one policy of the run after 2022Q4: its power subsidy and the spending that pays for it. Gas and oil prices and government investment follow our own price level, not the run's. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
     },
     {
       "id": "cleanroom_gdp_gap_unfitted",
       "role": "internal_check",
-      "value": 0.033,
+      "value": 0.03306,
       "unit": "share",
       "interval": null,
       "benchmark": {
@@ -146,12 +146,12 @@
         "path": "validation/cleanroom_results.json",
         "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
       },
-      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); -0.033 in 2040Q4. Real GDP: 0.0179. World demand grows by the manual's printed factor 1.007; no fitted factor. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); -0.03306 in 2040Q4. Real GDP: 0.01811. World demand grows by the manual's printed factor 1.007; no fitted factor. Milestone 2 asks for 0.2% on both (issue #17). Nominal GDP: not met. Real GDP: not met. The solve reads one policy of the run after 2022Q4: its power subsidy and the spending that pays for it. Gas and oil prices and government investment follow our own price level, not the run's. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
     },
     {
       "id": "cleanroom_emissions_gap",
       "role": "internal_check",
-      "value": 0.08978,
+      "value": 0.0875,
       "unit": "share",
       "interval": null,
       "benchmark": {
@@ -170,7 +170,7 @@
         "path": "validation/cleanroom_results.json",
         "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
       },
-      "note": "Largest absolute gap in emissions over 2023Q1-2040Q4 (in 2040Q4), fitted world demand; +0.03582 summed over 2027-2040. With the printed factor it is 0.07155: the fitted factor does not bring every series closer. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+      "note": "Largest absolute gap in emissions over 2023Q1-2040Q4 (in 2040Q4), fitted world demand; +0.03507 summed over 2027-2040. With the printed factor it is 0.07693: the fitted factor does not bring every series closer. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
     },
     {
       "id": "world_demand_factor",

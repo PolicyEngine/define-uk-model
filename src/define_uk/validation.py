@@ -133,12 +133,16 @@ GPI_MULTIPLIER_CAVEATS = (
     "0.2748 and the GPI + Green Bonds run 0.2762, so the delta carries that "
     "parameter change as well as the policy. Starting at the policy start "
     "removes its pre-policy part (2023-26) but not its effect after 2026, "
-    "which cannot be observed separately. The headline 2.25 is the case "
-    "where that later effect is zero; treating it as its 2026Q4 level or as "
-    "its 2026Q4 share of baseline lowers the headline to as little as 2.08 "
-    "(range 2.08-2.25) and the secondary 1.75 to 1.73 (range 1.73-1.75; "
-    "VALIDATION.md, round 5). 2.25 is therefore the top of the range for "
-    "the policy alone, not a policy-only estimate.",
+    "so 2.25 includes the effect of an unrelated parameter difference and is "
+    "not a policy-only estimate. Its effect in 2027-2031 alone accounts for "
+    "about 0.17 of it (nominal GDP +15.7, read from a policy file whose "
+    "policy does nothing before 2032), and grows over those years. What it "
+    "adds after 2031 cannot be read from the files, so 2.08, published here "
+    "until 2026-12-24 as the low end of a range, is not a lower limit, and "
+    "nor is 1.73 for the secondary 1.75. The size of the policy-only "
+    "multiplier needs a re-run on a matched Baseline. The mismatch lowers "
+    "real GDP over 2027-2031 (-24.1), so the published real effect is "
+    "understated for those years.",
 )
 
 

@@ -96,6 +96,9 @@ CSV_ALIASES = {
 # Variables some equation reads two quarters back: name -> carried key.
 SECOND_LAGS = {"K_PS": "K_PS_LAG", "K_NFC": "K_NFC_LAG", "GCF_HHNB": "GCF_HHNB_LAG"}
 
+# Columns the run computes as a fixed real path times its producer price P_P.
+REAL_PATHS = ("P_GAS", "P_OIL", "GCF_GVTBASE")
+
 START_YEAR = 1987  # cached runs are anchored 1987Q1-2040Q4
 SIM_START = 144  # 2023Q1, the first simulated quarter
 
@@ -140,7 +143,8 @@ def scenario_inputs(
     (validation/growth_parameter_candidates.json); the power-sector
     depreciation rate δ_KPS from δ_KPSFF (power.MANUAL_GAPS["delta_KPS"]); and seeds for the two §3.3.2
     expectation variables the CSVs do not print, Eu_PS = Fu_PS = u_PS (what
-    Eqs. (88)-(89) return with CRED = 0 and no ban).
+    Eqs. (88)-(89) return with CRED = 0 and no ban); and the real paths of
+    ``REAL_PATHS``, each column over the reference's own P_P.
     """
     out = []
     for t, row in enumerate(reference):
@@ -172,6 +176,11 @@ def scenario_inputs(
         # §3.4 exogenous inputs the CSVs do not print under the manual name.
         if "GCF_GVT" in r:  # Eq. (272): the OBR baseline path
             r.setdefault("GCF_GVTBASE", r["GCF_GVT"])
+        # The real paths behind three nominal columns, for the empirical
+        # forms (empirical.ADDED_FORMS): the same in every file of the run.
+        for name in REAL_PATHS:
+            if name in r and r.get("P_P"):
+                r.setdefault(f"{name}_REAL", r[name] / r["P_P"])
         r.setdefault("GCF_GVTNFFR", 0.0)  # Eq. (276), government.MANUAL_GAPS
         r.setdefault("SUBS_GVT", 0.0)  # Eq. (281), Table 6 value
         if "ROW_DR" in r and "PF" in r:  # Eq. (369), not printed

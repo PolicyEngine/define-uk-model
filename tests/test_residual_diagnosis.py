@@ -97,7 +97,7 @@ def test_fossil_cost_carries_the_emissions_gap(base):
 
     cost = _solve(base, COST_PSFF=_col(base, "COST_PSFF"))
     assert cost[-1]["prop_NFF"] == pytest.approx(0.995, abs=0.003)
-    assert emissions(cost) == pytest.approx(0.0029, abs=0.002)
+    assert emissions(cost) == pytest.approx(0.0029, abs=0.001)
     assert _cum_emissions_gap(cost, base) == pytest.approx(0.0066, abs=0.002)
 
     reg = build_registry("empirical")

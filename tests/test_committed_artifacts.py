@@ -182,9 +182,13 @@ def test_the_alpha_pp_mismatch_travels_with_every_served_number():
     for needle in ("#20", "0.2748", "0.2762", "2027q1", "not policy effects"):
         assert needle in served, needle
     multiplier = " ".join(validation.GPI_MULTIPLIER_CAVEATS).lower()
-    for needle in ("#20", "0.2748", "0.2762", "1.73-1.75", "2.08-2.25",
-                   "top of the range", "not a policy-only estimate"):
+    for needle in ("#20", "0.2748", "0.2762", "about 0.17", "2027-2031",
+                   "not a lower limit", "matched baseline",
+                   "not a policy-only estimate"):
         assert needle in multiplier, needle
+    # Withdrawn 2026-12-24: the low ends were not lower limits.
+    for gone in ("2.08-2.25", "1.73-1.75", "top of the range"):
+        assert gone not in multiplier, gone
 
 
 # --- 2. baseline_vs_external.csv --------------------------------------------
