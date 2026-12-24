@@ -481,7 +481,7 @@ _RATE = "one constant rate as printed; the run depreciates fossil capital at " \
 DIVERGENT.update({
     "COST_PSNFF": "Eq. (78): " + _COST + "36%",
     "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
-                 "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
+                 "run takes the 2040Q4 emissions gap from 8.9% to 0.3%",
     "K_PSFFR": "Eq. (127): the cause is the manual's single depreciation "
                "rate, 0.01227 a quarter. The run's fossil rate delta_KPSFF "
                "starts at 0.01227, peaks at 0.0554 and ends at 0.0382 in the "
@@ -494,12 +494,13 @@ DIVERGENT.update({
                "of the run (VALIDATION.md, 2026-12-24)",
     "DSR_PS": "Eq. (137): " + _RATE,
     "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
-    "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "
-           "of the simulation; cause not settled in this PR. Holding P_P at "
-           "the run in all quarters takes the whole-model GDP gap from 1.23% "
-           "to 0.37%: a diagnosis and an upper bound, since it also blocks "
-           "feedback from other errors",
 })
+ORACLE_FORMS["P_P"] = (
+    ALL_FILES,
+    "Timing. Eq. (49) reads the mark-up at t; the oracle reads it at t-1, "
+    "like unit cost.",
+    _registered("P_P"),
+)
 # Also printed after all, and these reproduce.
 REPRODUCED |= {
     "lam", "EMP", "GDP_RFE", "mu", "WS", "WR", "INTR_PS", "INTP_PS",
@@ -820,22 +821,93 @@ def test_divergent_equations_still_diverge():
     assert still == set(DIVERGENT)
 
 
+def _baseline_gap(variable, reference=None):
+    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+    ref = reference or scenario_inputs(
+        load_reference(_run_root() / _TABLES / _BASELINE_FILE))
+    path = solve_path(build_registry("empirical"), ref,
+                      overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
+    return max(abs(path[t][variable] / ref[t][variable] - 1)
+               for t in range(SIM_START, len(ref)))
+
+
+@requires_cached_run
+def test_baseline_gdp_path_matches_oracle():
+    """The nominal half of the milestone-2 gate: ``solve_path`` over
+    2023Q1-2040Q4 on the S1 baseline, empirical forms, Baseline-run
+    alpha_PP, nominal GDP within TOL. It was a strict xfail until the
+    mark-up in Eq. (49) was lagged as in the run (2026-12-24: 1.232% to
+    0.180%). It passes only with the world-demand factor fitted to the
+    run's own exogenous column; with the printed 1.007 the gap is 3.46%.
+    Issue #17 asks for real GDP as well, so milestone 2 is not met: see the
+    next test."""
+    assert _baseline_gap("GDP") < TOL
+
+
 @requires_cached_run
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="milestone 2: the whole-model solve is within 1.23% of the "
-    "oracle on GDP (worst in 2025Q1, where the price level is 1.2% high), "
-    "not within the 2e-3 printing tolerance. With §3.1/§3.4 held at the "
-    "oracle it is within 0.09% (tests/test_scenario_solver.py)",
-)
-def test_baseline_gdp_path_matches_oracle():
-    """The milestone-2 gate, now a real solve (2026-11-06, round 3):
-    ``define_uk.model.scenario.solve_path`` over 2023Q1-2040Q4 on the S1
-    baseline, empirical forms, Baseline-run alpha_PP, compared within TOL."""
-    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+    reason="milestone 2, real half (issue #17, item 4): the whole-model "
+    "solve is within 0.557% of the oracle on real GDP (worst in 2039Q2), not "
+    "within the 2e-3 printing tolerance")
+def test_baseline_real_gdp_path_matches_oracle():
+    assert _baseline_gap("GDP_R") < TOL
+
+
+@requires_cached_run
+def test_the_solve_does_not_read_the_runs_outcomes():
+    """Leak check, for the columns the registry determines. Scrambled in
+    every simulated quarter of the reference, they do not move the solve.
+
+    It does not cover the columns the solve reads as inputs. Those are the
+    next test, and five of them are outcomes of the run."""
+    import random
+
+    from define_uk.model.scenario import (
+        SECOND_LAGS, load_reference, scenario_inputs, solve_path)
+
     ref = scenario_inputs(load_reference(_run_root() / _TABLES / _BASELINE_FILE))
-    path = solve_path(build_registry("empirical"), ref,
-                      overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
-    worst = max(abs(path[t]["GDP"] / ref[t]["GDP"] - 1)
-                for t in range(SIM_START, len(ref)))
-    assert worst < TOL
+    registry = build_registry("empirical")
+    outcomes = set(registry.names()) | set(SECOND_LAGS.values())
+    draw = random.Random(1)
+    scrambled = [
+        r if t < SIM_START else
+        {k: v * draw.uniform(0.5, 2.0) if k in outcomes else v for k, v in r.items()}
+        for t, r in enumerate(ref)]
+    assert scrambled[SIM_START]["GDP"] != ref[SIM_START]["GDP"]
+    over = {"alpha_PP": ALPHA_PP_BASELINE_RUN}
+    a, b = (solve_path(registry, r, overrides=over) for r in (ref, scrambled))
+    for t in range(SIM_START, len(ref)):
+        assert all(a[t][v] == b[t][v] for v in registry.names()), t
+
+
+@requires_cached_run
+def test_the_run_columns_the_solve_reads_after_2022q4():
+    """Every column read that changes after 2022Q4. In five of them the run's policy files differ from
+    its Baseline file, so they are outcomes of the run and not inputs: fuel
+    prices and government investment follow the run's own price level, and
+    the subsidy and spending are the policy. How much of the fit rests on
+    them is in validation/cleanroom_results.json. ROW_Pg and the others are
+    the same in all 30 files."""
+    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+
+    root = _run_root() / _TABLES
+    ref = scenario_inputs(load_reference(root / _BASELINE_FILE))
+    registry = build_registry("empirical")
+    path = solve_path(registry, ref, overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
+    names, read = set(registry.names()), set()
+    for t in range(SIM_START, len(ref)):
+        for eq in registry:
+            seen: set = set()
+            eq.func(_Recorder(path[t], seen, "s"), _Recorder(path[t - 1], seen, "l"))
+            read |= {k for tag, k in seen if tag == "s"}
+    read -= names
+    changing = {k for k in read if len({r.get(k) for r in ref[SIM_START - 1:]}) > 1}
+    assert changing == {"GCF_GVTBASE", "POP_OBR", "P_ETSRB", "P_GAS", "P_OIL",
+                        "ROW_Pg", "SPEND_GVTPS", "SUBS_PS", "g_LFOBR", "t_PS"}
+    outcomes = set()
+    for f in sorted(root.rglob("Variables_*.csv")):
+        other = scenario_inputs(load_reference(f))
+        outcomes |= {k for k in changing if any(
+            other[t][k] != ref[t][k] for t in range(SIM_START, len(ref)))}
+    assert outcomes == {"SUBS_PS", "SPEND_GVTPS", "P_GAS", "P_OIL", "GCF_GVTBASE"}

@@ -88,23 +88,24 @@ def test_fossil_cost_carries_the_emissions_gap(base):
     """Fossil cost sets the fossil profit rate, which steers new investment
     to non-fossil plant (Eq. (99)). Ours stays near -0.04 where the run's
     falls to -0.83, so our split ends at 0.80 against 1.00. With fossil cost
-    alone read from the run, 2040Q4 emissions go from 9.2% high to 0.7%.
-    The depreciation split alone only takes them to 7.9%; it corrects the
+    alone read from the run, 2040Q4 emissions go from 8.9% high to 0.3%
+    (9.2% to 0.7% before the lagged mark-up of 2026-12-24).
+    The depreciation split alone only takes them to 7.6%; it corrects the
     fossil capital stock (166% too high to 57%)."""
     def emissions(path):
         return path[-1]["EMIS"] / base[-1]["EMIS"] - 1
 
     cost = _solve(base, COST_PSFF=_col(base, "COST_PSFF"))
     assert cost[-1]["prop_NFF"] == pytest.approx(0.995, abs=0.003)
-    assert emissions(cost) == pytest.approx(0.007, abs=0.002)
-    assert _cum_emissions_gap(cost, base) == pytest.approx(0.014, abs=0.002)
+    assert emissions(cost) == pytest.approx(0.0029, abs=0.001)
+    assert _cum_emissions_gap(cost, base) == pytest.approx(0.0066, abs=0.002)
 
     reg = build_registry("empirical")
     old = next(e for e in reg if e.name == "K_PSFFR")
     reg.replace(Equation("K_PSFFR", old.manual_ref, old.kind, lambda s, l: (
         1 - s["delta_KPSFF"]) * l["K_PSFFR"] + s["GCF_PSFFR"]))
     split = _solve(base, reg)
-    assert emissions(split) == pytest.approx(0.079, abs=0.002)
+    assert emissions(split) == pytest.approx(0.076, abs=0.002)
     excess = [p[-1]["K_PSFFR"] / base[-1]["K_PSFFR"] - 1
               for p in (_solve(base), split)]
     assert excess == pytest.approx([1.66, 0.57], abs=0.02)
@@ -117,9 +118,9 @@ def test_what_carries_the_price_level_gap_under_gpi(base, gpi):
     on the order):
 
     -1.42  as solved
-    -0.83  the cached GPI file's alpha_PP = 0.2762 (issue #20): the cached
+    -0.84  the cached GPI file's alpha_PP = 0.2762 (issue #20): the cached
            delta contains a parameter change that raises prices by 0.6%
-    -0.74  the subsidy removed, as in the cached GPI file
+    -0.76  the subsidy removed, as in the cached GPI file
     -0.19  each solve on its own cached investment split prop_NFF
 
     So, by our own model's estimate of that effect, just over half is not
@@ -139,4 +140,4 @@ def test_what_carries_the_price_level_gap_under_gpi(base, gpi):
 
     assert 100 * (gpi[-1]["P"] / base[-1]["P"] - 1) == pytest.approx(-0.33, abs=0.01)
     steps = [effect(spend), effect(alpha), effect(both), effect(both, True)]
-    assert steps == pytest.approx([-1.42, -0.83, -0.74, -0.19], abs=0.02)
+    assert steps == pytest.approx([-1.42, -0.84, -0.76, -0.19], abs=0.02)

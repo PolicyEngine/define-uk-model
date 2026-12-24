@@ -1,22 +1,23 @@
 """Opt-in empirically derived equation forms (NOT the manual as printed).
 
-Thirty-nine equations where the pinned upstream run's numbers depart from
+Forty equations where the pinned upstream run's numbers depart from
 the DEFINE-UK Model Manual v1.1 as printed, with the form those numbers do
 follow, and two the manual uses but never defines. Each form was found from
 the cached output CSVs alone (lag swaps, one-column and ratio searches over
 every printed variable; round 2 of the 6 Nov 2026 review; consumption and
 the equity revaluations on 24 Nov 2026; the run's own parameter values and
-six more forms on 27 Nov 2026) and is pinned against the oracle in
+six more forms on 27 Nov 2026; the producer price on 24 Dec 2026) and is
+pinned against the oracle in
 ``tests/test_oracle.py::ORACLE_FORMS``. None was taken from the upstream
 source code.
 
 The default registry is the manual as printed. ``build_registry(
-forms="empirical")`` replaces these 39 equations in place (same variable,
+forms="empirical")`` replaces these 40 equations in place (same variable,
 same manual_ref, same solve order) and adds the two of ``ADDED_FORMS``, so
 a solve can be run both ways and the difference attributed equation by
 equation.
 
-Eight of the 39 keep the manual's printed equation and change only its
+Eight of the 40 keep the manual's printed equation and change only its
 coefficients, from three different sources:
 
 * six use parameter values the run itself prints (``RUN_PARAMETERS``),
@@ -365,6 +366,16 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
         "Eq. (401) with delta_jt = -delta_IBLGVT, as for NMFIs.",
         _liability_rate("GVT", "spr_gvtl", "sigma_gvt", "delta_IBLGVT"),
     ),
+    # Producer price (2026-12-24).
+    "P_P": (
+        "Eq. (49) with the mark-up lagged like the unit cost it is applied "
+        "to: (1 + mu(-1)) UC(-1), where the manual prints (1 + mu) UC(-1). "
+        "Within printing in 26 of the 30 files and in the data quarters "
+        "before 2023. The other four are fossil-fuel ban files, which leave "
+        "it, and the manual's form too, from the quarter generation hits "
+        "capacity (tests/test_producer_price.py).",
+        lambda s, l: (1.0 + l["mu"]) * l["UC"],
+    ),
 }
 
 
@@ -400,7 +411,7 @@ ADDED_FORMS: dict[str, tuple[str, str, str, Callable[[State, State], float]]] = 
 
 
 def apply(registry: Registry) -> None:
-    """Replace the 39 manual equations with their empirical forms in place
+    """Replace the 40 manual equations with their empirical forms in place
     and add the two of ``ADDED_FORMS``."""
     by_name = {eq.name: eq for eq in registry}
     for name, (_why, func) in EMPIRICAL_FORMS.items():
