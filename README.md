@@ -151,17 +151,20 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
 - **Clean-room model:** every printed equation is transcribed and the whole
   model solves. With 44 forms found from the cached outputs, baseline nominal GDP is
   within 0.195% of the upstream in every quarter, real GDP within 0.068% and
-  emissions within 0.48%. Both GDP gaps are inside the 0.2% issue #17 asks
-  for (nominal GDP only just), on an internal check: the forms come from the
-  run they are compared with. One of them, the cost of fossil generation,
-  follows the run in using non-fossil capital where the manual has fossil. Gas and oil prices and
+  emissions within 0.48%. Milestone 2 (issue #17): Open. Inside 0.2% with the world-demand factor fitted to the run (nominal 0.195%, real 0.068%); outside with the manual's 1.007 (3.40%, 1.32%). Not claimed as met.
+  This is an internal check: the forms come from the run they are compared
+  with. In the run the costs of fossil and non-fossil generation stop adding
+  up to total generation cost (2.37 times it by 2040Q4 in the Baseline); this
+  looks like an error, not confirmed with the authors, which we reproduce and
+  do not endorse. Gas and oil prices and
   government investment follow the model's own price level, as they follow
   the upstream's in its files. The solve still reads the upstream's power
   subsidy and the spending that pays for it, which in the Baseline carry the
   upstream's price level; pricing them with ours leaves the gaps at 0.195% and
   0.068%. Its nominal GDP
   response to green public investment is 0.22 per pound for the spending
-  alone and 1.36 with the subsidy also removed, as in the upstream's file,
+  alone (one point on a curve that changes sign twice with the size of the
+  shock) and 1.36 with the subsidy also removed, as in the upstream's file,
   against 2.25, so it says nothing about the multiplier. With the manual as
   printed GDP ends 48% low. It is a diagnostic only.
   Eight of

@@ -429,9 +429,11 @@ def test_gpi_whole_model_response_is_positive(gpi_cum, v):
 
 
 _NOT_LINEAR = (
-    "linearity held until 2026-11-27. Most of the loss is the ceiling on "
-    "non-fossil generation, which the full shock reaches since government "
-    "capital entered the Eq. (6) cap: full over twice half is -0.70 for "
+    "linearity held until 2026-11-27. The loss is mostly the ceiling on "
+    "non-fossil generation, reached since government capital entered the Eq. "
+    "(6) cap. The fossil rate 1/u_FF(-1) moves the response too, but the sign "
+    "changes stay with it held "
+    "(test_the_nominal_response_changes_sign_with_the_size_of_the_shock): full over twice half is -0.70 for "
     "nominal GDP (0.37 before the run's generation costs of 2026-12-24, 2.43 "
     "before the lagged mark-up) and 0.82 for consumption (1.13)")
 _NOT_SYMMETRIC = (
@@ -447,6 +449,33 @@ _NOT_SYMMETRIC = (
 def test_gpi_whole_model_response_is_linear_within_1_percent(gpi_cum, v):
     full, half = (gpi_cum["empirical", k][v] for k in (1.0, 0.5))
     assert full / (2 * half) == pytest.approx(1.0, abs=0.01)
+
+
+@requires_cached_run
+def test_the_nominal_response_changes_sign_with_the_size_of_the_shock(base, gpi):
+    """Cumulative nominal GDP per unit of the shock. +19.8 for the full
+    shock is one point on a curve that changes sign twice. Holding the fossil
+    depreciation rate at our Baseline's path keeps the sign changes; Eq. (6)
+    as printed, without government capital in the cap, removes them."""
+    from define_uk.model.scenario import solve_path
+
+    sizes = (0.01, 0.25, 0.5, 0.75, 1.0)
+
+    def curve(reg, held=False):
+        def solve(k, **over):
+            return solve_path(reg, base, max_iter=5000, overrides={
+                **_overrides(base, gpi=gpi, k=k), **over})
+        zero = solve(0.0)
+        over = {"delta_KPSFF": [r["delta_KPSFF"] for r in zero]} if held else {}
+        return [sum(p[t]["GDP"] - zero[t]["GDP"] for t in _SIM) / k
+                for k in sizes for p in [solve(k, **over)]]
+
+    reg = build_registry("empirical")
+    assert curve(reg) == pytest.approx([39.3, 5.4, -28.3, -10.8, 19.8], abs=0.5)
+    assert curve(reg, held=True) == pytest.approx(
+        [37.8, -5.5, -47.5, -23.8, 7.7], abs=0.5)
+    reg.replace(_eq()["E_ELECNFF"])
+    assert all(300 < x < 312 for x in curve(reg))
 
 
 @requires_cached_run

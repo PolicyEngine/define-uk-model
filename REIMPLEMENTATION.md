@@ -52,10 +52,10 @@ sheets sum) are asserted each period, not assumed.
 | # | Slice (manual §) | Gate | Status |
 |---|------------------|------|--------|
 | 1 | Accounting core: transactions + balance-sheet matrices (§2.2), residual instruments | matrices identically satisfied on initial values (§5) | **PASS** (2026-08-04) — `model/accounting.py` + `model/calibration.py` (§5 Tables 5–6 fully transcribed); all Table 1/2 row and column identities hold on the §5 initial values within the manual's own 4-significant-figure printing precision (`tests/test_accounting.py`). One documented manual inconsistency (Table 6 LENDM_ROW omits the DIVN_ROW term of Eq. (383); overall LENDM tabulated as 5.44 where "should equal 0"): the MFI/RoW transaction columns miss LEND by ∓DIVN_ROW, pinned exactly in the tests. |
-| 2 | High-level macro + production (§3.2–3.3) | baseline GDP path vs oracle | **inside the limit on an internal check** (2026-12-24) — every equation is transcribed and the gate is a real solve (`tests/test_oracle.py::test_baseline_gdp_path_matches_oracle` for nominal GDP and `test_baseline_real_gdp_path_matches_oracle`). With §3.1/§3.4 held at the oracle, solved GDP is within 0.09% (empirical forms; 0.41% before 2026-11-27) / 0.43% (manual) of it every quarter; the empirical figure is now inside the 2e-3 printing tolerance that closure was measured against, but the gate is the whole-model solve. Solved as a whole model (milestones 3–4 landed) with the 44 oracle-derived forms, baseline nominal GDP is within 0.195% of the oracle in every quarter and real GDP within 0.068% (2026-12-24; 0.297% and 0.562% before the run's generation costs; 1.23% and 1.40% on 2026-11-27, nominal GDP 3.7% with the 25 forms of 2026-11-24, 44% low before them). Milestone 2 asks for 2e-3 on both nominal and real GDP (issue #17), and both are inside it, nominal GDP by 0.005 points. The forms come from the run they are compared with, so this is not a held-out pass, and both figures use the world-demand factor fitted to the run's exogenous column (3.40% nominal and 1.32% real with the printed one). See "Scenario solver" and "Whole model" below. |
+| 2 | High-level macro + production (§3.2–3.3) | baseline GDP path vs oracle | Open. Inside 0.2% with the world-demand factor fitted to the run (nominal 0.195%, real 0.068%); outside with the manual's 1.007 (3.40%, 1.32%). Not claimed as met. (2026-12-24) Every equation is transcribed and the gate is a real solve (`tests/test_oracle.py::test_baseline_gdp_path_matches_oracle` for nominal GDP and `test_baseline_real_gdp_path_matches_oracle`). With §3.1/§3.4 held at the oracle, solved GDP is within 0.09% (empirical forms; 0.41% before 2026-11-27) / 0.43% (manual) of it every quarter; the empirical figure is now inside the 2e-3 printing tolerance that closure was measured against, but the gate is the whole-model solve. Solved as a whole model (milestones 3–4 landed) with the 44 oracle-derived forms, baseline nominal GDP is within 0.195% of the oracle in every quarter and real GDP within 0.068% (2026-12-24; 0.297% and 0.562% before the run's generation costs; 1.23% and 1.40% on 2026-11-27, nominal GDP 3.7% with the 25 forms of 2026-11-24, 44% low before them). Milestone 2 asks for 2e-3 on both nominal and real GDP (issue #17). The forms come from the run they are compared with, so this is not a held-out pass, and both figures use the world-demand factor fitted to the run's exogenous column (3.40% nominal and 1.32% real with the printed one). See "Scenario solver" and "Whole model" below. |
 | 3 | Sectoral equations (§3.4.1–3.4.7) | full S1 baseline vs oracle within tolerance | **transcribed, not passed** (2026-11-06) — every equation registered and solving. Status 2026-11-24: with the consumption form of Eq. (318) and five equity-revaluation forms found from the cached outputs, the whole-model baseline was within 3.7% of the oracle on GDP and 4.9% on household consumption. Status 2026-11-27: the nine equations then undiagnosed are explained (below); nominal GDP is within 1.23% (real GDP 1.40%) and consumption 1.8%, and with the nine held at the oracle GDP is within 0.5% (`tests/test_full_model.py`). |
 | 4 | Ecosystem block (§3.1) | emissions/energy paths vs oracle | **transcribed, not passed** (2026-11-06) — registered and solving inside the whole model. Status 2026-12-24: emissions are within 0.48% of the oracle in every quarter and end 0.26% below it in 2040Q4 (8.75% above before the run's generation costs, 85% before the power-sector parameters were read from the run's own parameter files; pinned in `tests/test_full_model.py`). |
-| 5 | Policy scenarios (regulation, green public investment, 1.1 extensions) | scenario deltas vs published figures per `VALIDATION.md` | **not possible as specified**: no v1.1 scenario results are published (VALIDATION.md targets 2–3). Cumulative nominal GDP per pound of GPI is 0.22 (real GDP 3.22) against the oracle's 2.25 (real GDP 2.76) when only the spending moves; with the subsidy also removed, as in the oracle's GPI file, it is 1.36 (real GDP 3.91) (-0.08 before the run's generation costs and 0.13 before the lagged mark-up of 2026-12-24, 1.84 before the power-sector forms of 2026-11-27, 1.52 before 2026-11-24); the clean-room price level falls 2.5 times as far by 2040, so this is not a multiplier estimate. The oracle's 2.25 is measured from the policy start (2.30 over the full simulation from 2023; the clean-room shock has no delta before 2027, so the policy window is the like-for-like one). Diagnostic only; nothing served comes from the clean-room model. |
+| 5 | Policy scenarios (regulation, green public investment, 1.1 extensions) | scenario deltas vs published figures per `VALIDATION.md` | **not possible as specified**: no v1.1 scenario results are published (VALIDATION.md targets 2–3). Cumulative nominal GDP per pound of GPI is 0.22 (real GDP 3.22) against the oracle's 2.25 (real GDP 2.76) when only the spending moves, which is one point on a curve that is not monotone: per unit of the shock, nominal GDP is about +39 for a very small one, +5 at a quarter, −28 at a half, −11 at three quarters and +20 in full; with the subsidy also removed, as in the oracle's GPI file, it is 1.36 (real GDP 3.91) (-0.08 before the run's generation costs and 0.13 before the lagged mark-up of 2026-12-24, 1.84 before the power-sector forms of 2026-11-27, 1.52 before 2026-11-24); the clean-room price level falls 2.5 times as far by 2040, so this is not a multiplier estimate. The oracle's 2.25 is measured from the policy start (2.30 over the full simulation from 2023; the clean-room shock has no delta before 2027, so the policy window is the like-for-like one). Diagnostic only; nothing served comes from the clean-room model. |
 
 Tolerances are set per-milestone when the first comparison runs, and recorded
 in `VALIDATION.md` alongside the replication-gate entries — the oracle
@@ -267,9 +267,21 @@ its **own** capital. The run does this in its 2022Q4 data row and stops in
 | Fossil, run | **non-fossil** share of capital | fossil rate × **non-fossil** capital |
 
 In the fossil row, fossil plant is charged for the other technology's share
-and the other technology's capital. Whether that is intended is not known. We
-reproduce it because the aim is to match the run, not because it is right. It matters for
-policy: it makes fossil plant look ever more costly as non-fossil capital
+and the other technology's capital. In the run the two costs stop adding up to total generation cost: they are within 8% of it in the 2020 to 2022 data and 2.37 times it by 2040Q4 in the Baseline. This looks like an error in the run, but we have not confirmed that with the authors. We reproduce it and do not endorse it.
+
+| Baseline | 2020Q2 | 2022Q4 | 2023Q1 | 2027Q1 | 2032Q1 | 2037Q1 | 2039Q1 | 2040Q4 |
+|---|---|---|---|---|---|---|---|---|
+| (COST_PSNFF + COST_PSFF) / COST_PS | 1.08 | 1.04 | 0.97 | 1.12 | 1.41 | 1.91 | 2.47 | 2.37 |
+
+In the manual, Eqs. (78) and (79) add up by construction to Eq. (75) **plus
+depreciation**: the two shares sum to one, the two indirect taxes to the
+sector's, and fuel and other inputs to IC_PPS (Eq. (151)). Eq. (75) has no
+depreciation. That is all of the 4% to 8% in the data: net of depreciation the
+two costs are within 0.06% of COST_PS in every quarter from 1998Q2 to 2022Q4.
+(Before 2020 depreciation was up to 11% of it.) In the simulation
+the shares no longer sum to one.
+
+It matters for policy: it makes fossil plant look ever more costly as non-fossil capital
 grows, which pushes all new investment to non-fossil by 2040. With Eqs.
 (78)-(79) as printed the split ends at 0.81 and emissions end 9.1% above the
 run. The
@@ -285,12 +297,20 @@ solve. A wiring error was fixed after the first measurement (`04f5538`): the
 forms read the government's non-fossil capital from a column nothing here
 solves, so it stayed at zero under green public investment. They now use the
 solved real stock times the price level, which fits the same quarters. The
-Baseline has no such capital and did not change. Both cost forms hold in 2,157 of 2,160 quarters of the 30 files. Ten
-rivals, the manual's shares and capital among them, each fail in all 30.
-Three limits on that:
+Baseline has no such capital and did not change. Both cost forms hold in 2,157 of 2,160 quarters of the 30 files, 17 distinct
+paths. Ten rivals, the manual's shares and capital among them, each fail in
+all 30. Four limits on that:
 
-- the forms were found on four files before the acceptance conditions were
-  written, so those four are not a test of them;
+- the forms were found before the acceptance conditions were written. The
+  search ran on four files (`gvt_investment` Baseline and GPI + Green Bonds,
+  `housing_regulation` Housing Regulation, and `power_sector_regulation`
+  Power Sector Subsidy, mutual trust), and columns of three more had been
+  printed and looked at (Fossil Fuel Ban with mutual trust and without forward
+  guidance, and Both Regulations + Subsidies with mutual trust). That is 7 of
+  the 17 paths, so 10 were out of sample;
+- the direction was known beforehand, because holding the run's fossil cost
+  had already closed the emissions gap. Committing first protects against
+  tuning the form, not against knowing that it would help;
 - the first condition asked for every quarter, and it is not met as written.
   The three failures (2035Q3 and 2036Q1 without forward guidance, 2033Q1 with
   unexpected enforcement, all Fossil Fuel Ban) are the only quarters in the 30
@@ -310,15 +330,16 @@ Three limits on that:
 
 Of 428 variables that can be compared, 379 end closer to the run and 23
 further away. One of the 23 is the fossil depreciation rate, which was not
-solved before and is now up to 3.4% off. The largest of the others are net
+solved before and is now up to 5.0% off (2037Q3; fossil utilisation, which
+sets it, up to 4.8%, 2037Q2). For the count and the figures that follow, a gap
+is measured against the column's largest value. The largest of the others are net
 interest paid by the rest of the world (0.41% to 0.56%) and the net worth of
 banks (0.12% to 0.26%). Other
 things that got worse are in VALIDATION.md.
 
-Both GDP gaps are now inside the 0.2% that issue #17 asks for. That is an
-internal check against the run the forms come from, not a held-out pass; on
-nominal GDP the margin is 0.005 points; and it needs the world-demand factor
-fitted to the run. With the printed factor the gaps are 3.40% and 1.32%.
+Milestone 2 (issue #17): open. Inside 0.2% with the world-demand factor fitted to the run (nominal 0.195%, real 0.068%); outside with the manual's 1.007 (3.40%, 1.32%). Not claimed as met. This is an internal check
+against the run the forms come from, not a held-out pass, and the nominal
+margin is 0.005 points.
 
 ### What separates our investment response from the run's (2026-12-24)
 
@@ -358,6 +379,11 @@ orders are shown.
 | Power sector subsidy as in the policy file | +103.9 to +104.3 | +62.8 to +63.3 |
 | The run's own investment split in both solves (diagnosis only) | -0.1 to +0.0 | +0.2 to +0.3 |
 
+- The first row is one point on a curve that is not monotone: per unit of the shock, nominal GDP is about +39 for a very small one, +5 at a quarter, −28 at a half, −11 at three quarters and +20 in full. It changes sign twice. The ceiling on non-fossil
+  generation, with government capital counted in it, is the cause: with Eq.
+  (6) as printed the response stays between +300 and +312 for every positive
+  size. The fossil depreciation rate moves the curve, by up to 19 per unit,
+  but with it held at our Baseline's path the signs still change.
 - α_PP and the starting mark-up are differences between the run's two files
   that are not the policy. The α_PP step is additive: with no policy at all
   it gives +183.9 on nominal GDP and -66.4 on real GDP over 2027-2040.

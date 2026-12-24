@@ -163,7 +163,8 @@ def build() -> dict:
         "world-demand factor. ")
     for id_, solve, how in (
             ("cleanroom_gdp_gap_fitted", fitted,
-             f"World demand grows by the fitted factor {factor['fitted']}."),
+             f"World demand grows by the fitted factor {factor['fitted']}. "
+             "Milestone not claimed: outside with the manual's factor."),
             ("cleanroom_gdp_gap_unfitted", printed,
              "World demand grows by the manual's printed factor "
              f"{factor['printed']}; no fitted factor.")):

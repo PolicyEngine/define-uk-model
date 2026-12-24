@@ -414,7 +414,9 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
     ),
     # The two generation costs (2026-12-24). The run does not follow the
     # manual here: its fossil cost carries the NON-fossil share and
-    # depreciates NON-fossil capital. Whether that is intended is not known.
+    # depreciates NON-fossil capital. The two
+    # costs then stop adding up to total cost, which looks like an error in the
+    # run but is not confirmed.
     # This reproduces the run. It is not a claim that the run is right, and
     # the manual registry keeps Eqs. (78)-(79) as printed.
     "COST_PSNFF": (

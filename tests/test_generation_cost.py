@@ -5,11 +5,12 @@ Eqs. (78)-(79) as printed miss the run's own cost columns by up to 36% and
 a time, and committed before any whole-model solve used them. They hold no
 fitted number. Internal check against the cached run, never a held-out pass.
 
-Two things a reader should know. The forms were found on four files and then
-tested on all 30; that first test led to one amendment (public capital, below)
+Two things a reader should know. The forms were found on four files, with three
+more looked at, and then tested on all 30 (17 distinct paths, 10 unseen); that first test led to one amendment (public capital, below)
 and to three quarters being set aside. And the run's fossil cost uses
-the non-fossil share and non-fossil capital. The form reproduces that; whether
-it is intended is not known.
+the non-fossil share and non-fossil capital. The form reproduces that; the two
+costs then stop adding up, which looks like an error in the run but has not
+been confirmed with the authors.
 """
 
 import pytest
@@ -17,7 +18,7 @@ import pytest
 from define_uk.model.empirical import EMPIRICAL_FORMS
 from define_uk.model.sectors import build_registry
 from test_oracle import (
-    SIM_START, _GPI_FILE, _Recorder, _load, _ratio, _run_root, _TABLES,
+    ALPHA_PP_BASELINE_RUN, SIM_START, _GPI_FILE, _Recorder, _load, _ratio, _run_root, _TABLES,
     requires_cached_run)
 
 FORMS = ("COST_PSNFF", "COST_PSFF")
@@ -61,7 +62,7 @@ def test_the_run_breaks_its_own_identities_in_three_quarters(files):
 @requires_cached_run
 @pytest.mark.parametrize("name", FORMS)
 def test_the_form_reproduces_every_other_quarter_of_all_files(files, name):
-    """2,157 of 2,160 quarters. It does fail in the three broken ones."""
+    """2,157 of 2,160 quarters; 17 distinct paths. It does fail in the three broken ones."""
     assert _misses(_registered(name), name, files) == BROKEN
 
 
@@ -168,3 +169,39 @@ def test_an_illiquidity_form_fits_but_is_not_adopted(files):
          + s["IBLTR_PS"] + s["SUBS_PS"])
     assert _misses(form, "ILLIQ_PS", files) == BROKEN
     assert "ILLIQ_PS" not in EMPIRICAL_FORMS
+
+
+@requires_cached_run
+def test_the_runs_two_costs_stop_adding_up(files):
+    """Eqs. (78) + (79) are Eq. (75) plus depreciation by construction. The
+    data follow that; the simulation does not."""
+    assert len({tuple((r["COST_PSFF"], r["COST_PSNFF"]) for r in d[SIM_START:])
+                for d in files.values()}) == 17
+    data = files["gvt_investment/Variables_Baseline.csv"]
+
+    def ratio(t, net=False):
+        s, l = data[t], data[t - 1]
+        wear = (s["delta_KPSNFF"] * l["K_PSNFF"] + s["delta_KPSFF"] * l["K_PSFF"])
+        return (s["COST_PSNFF"] + s["COST_PSFF"] - net * wear) / s["COST_PS"]
+
+    # 1987Q1 is row 0. The columns start in 1998.
+    for t in range(45, SIM_START):
+        assert ratio(t, net=True) == pytest.approx(1, abs=6e-4), t
+    assert all(1.03 < ratio(t) < 1.085 for t in range(132, SIM_START))  # 2020-22
+    want = {133: 1.08, 143: 1.04, 144: 0.97, 160: 1.12, 180: 1.41, 200: 1.91,
+            208: 2.47, 215: 2.37}
+    assert {t: round(ratio(t), 2) for t in want} == want
+    assert max(range(SIM_START, 216), key=ratio) == 208
+
+
+@requires_cached_run
+def test_how_far_the_solved_fossil_rate_is_from_the_runs():
+    from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
+    ref = scenario_inputs(load_reference(
+        _run_root() / _TABLES / "gvt_investment" / "Variables_Baseline.csv"))
+    path = solve_path(build_registry("empirical"), ref, max_iter=5000,
+                      overrides={"alpha_PP": ALPHA_PP_BASELINE_RUN})
+    for name, worst, quarter in (("delta_KPSFF", 0.0505, 202), ("u_FF", -0.0481, 201)):
+        gap = {t: path[t][name] / ref[t][name] - 1 for t in range(SIM_START, 216)}
+        t = max(gap, key=lambda t: abs(gap[t]))
+        assert (t, gap[t]) == (quarter, pytest.approx(worst, abs=2e-4))

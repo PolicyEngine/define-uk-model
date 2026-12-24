@@ -848,7 +848,8 @@ def test_baseline_gdp_path_matches_oracle():
     """The nominal half of the milestone-2 gate: ``solve_path`` over
     2023Q1-2040Q4 on the S1 baseline, empirical forms, Baseline-run
     alpha_PP, nominal GDP within TOL. An internal check, not a held-out pass:
-    the forms come from the run it is compared with.
+    the forms come from the run it is compared with. It is not a claim that
+    milestone 2 is met.
 
     0.195% against 0.2%, so the margin is thin. It holds only with the
     world-demand factor fitted to the run (with the printed 1.007 the gap is
@@ -860,7 +861,8 @@ def test_baseline_gdp_path_matches_oracle():
 @requires_cached_run
 def test_baseline_real_gdp_path_matches_oracle():
     """The real half (issue #17, item 4): 0.068%, 0.562% before the run's
-    generation costs. With the printed world-demand factor, 1.32%."""
+    generation costs. With the printed world-demand factor, 1.32%. Not a claim that
+    milestone 2 is met."""
     assert _baseline_gap("GDP_R") < TOL
 
 
