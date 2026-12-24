@@ -1,15 +1,17 @@
 """What carries the clean-room model's remaining misses (24 December 2026).
 
-Diagnosis only, from the cached CSVs and the manual. Nothing here changes an
-equation or feeds the default solve. The GDP gap of these counterfactuals
-was not measured, so a later decision to adopt a form is not made on it.
+Diagnosis from the cached CSVs and the manual, made on the model with the
+manual's one power-sector depreciation rate. One finding was then adopted,
+the run's second rate (empirical.SPLIT_RATE_FORMS), before its GDP gap was
+measured. The solves here keep the one rate, so the figures stay those the
+diagnosis was made on.
 """
 
 import pytest
 
 from define_uk.model.registry import Equation
 from define_uk.model.sectors import build_registry
-from test_full_model import _SIM, _cum_emissions_gap, _overrides, _ref
+from test_full_model import _SIM, _cum_emissions_gap, _overrides, _ref, _registry
 from test_oracle import _BASELINE_FILE, _load, requires_cached_run
 
 COSTS = ("COST_PSFF", "COST_PSNFF")
@@ -31,7 +33,7 @@ def _col(ref, name):
 
 def _solve(base, registry=None, **over):
     from define_uk.model.scenario import solve_path
-    return solve_path(registry or build_registry("empirical"), base,
+    return solve_path(registry or _registry("one_rate"), base,
                       overrides={**_overrides(base), **over}, max_iter=5000)
 
 
@@ -41,8 +43,8 @@ def _one_step(func, name, data):
 
 @requires_cached_run
 def test_the_run_splits_the_power_sector_depreciation_rate(base, gpi):
-    """Accounting gap in our capital stocks. Eq. (130) prints one constant
-    rate and we apply 0.01227 to both technologies. The run prints two: the
+    """Accounting gap in the manual's capital stocks. Eq. (130) prints one
+    constant rate, 0.01227 at Table 6, for both technologies. The run prints two: the
     non-fossil one is that constant, the fossil one moves (up to 0.053 a
     quarter in the Baseline, 0.09 under GPI). Each stock accumulates with
     its own rate and misses with the other. Table 5 lists a curvature
@@ -87,8 +89,9 @@ def test_fossil_cost_carries_the_emissions_gap(base):
     to non-fossil plant (Eq. (99)). Ours stays near -0.04 where the run's
     falls to -0.83, so our split ends at 0.80 against 1.00. With fossil cost
     alone read from the run, 2040Q4 emissions go from 9.2% high to 0.7%.
-    The depreciation split alone only takes them to 7.9%; it corrects the
-    fossil capital stock (166% too high to 57%)."""
+    The fossil rate in Eq. (127) alone only takes them to 7.9%; it corrects
+    the fossil capital stock (166% too high to 57%). The adopted change also
+    uses it in Eqs. (79), (136) and (137): 8.3%."""
     def emissions(path):
         return path[-1]["EMIS"] / base[-1]["EMIS"] - 1
 
@@ -97,7 +100,7 @@ def test_fossil_cost_carries_the_emissions_gap(base):
     assert emissions(cost) == pytest.approx(0.007, abs=0.002)
     assert _cum_emissions_gap(cost, base) == pytest.approx(0.014, abs=0.002)
 
-    reg = build_registry("empirical")
+    reg = _registry("one_rate")
     old = next(e for e in reg if e.name == "K_PSFFR")
     reg.replace(Equation("K_PSFFR", old.manual_ref, old.kind, lambda s, l: (
         1 - s["delta_KPSFF"]) * l["K_PSFFR"] + s["GCF_PSFFR"]))

@@ -212,7 +212,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     """The cached run cannot show the alpha_PP effect after 2026Q4 (it is
     mixed with the policies). The clean-room model can be solved twice on
     the Baseline's inputs, with alpha_PP = 0.2748 and 0.2762 and nothing
-    else changed. Diagnostic only: its baseline is within 1.23% of the
+    else changed. Diagnostic only: its baseline is within 1.22% of the
     oracle on GDP, not 1% (issue #17), so two closures are run: every
     equation solved, and the nine that were undiagnosed until 2026-11-27
     held at the oracle.
@@ -273,7 +273,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     want = {  # hold: (real 2026, real 2040Q4, real 2027-40 sum, nominal 2026,
         #          band of real 2026 / observed, nominal 2026 / observed,
         #          raw, scaled)
-        (): (-1.0999, -1.0764, -68.72, 0.6043, (0.95, 1.0), 2.417, 0.22, 1.41),
+        (): (-1.0999, -1.0790, -68.72, 0.6043, (0.95, 1.0), 2.417, 0.22, 1.41),
         UNDIAGNOSED: (-0.9131, -1.3558, -65.55, 1.0331, (0.7, 0.95), 4.133,
                       -0.52, 1.58),
     }

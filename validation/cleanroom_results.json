@@ -1,6 +1,7 @@
 {
   "generator": "scripts/measure_cleanroom.py",
-  "what": "Clean-room whole-model baseline (empirical forms, nothing endogenous held) against the cached run. Internal check only.",
+  "what": "Clean-room whole-model baseline (empirical forms) against the cached run. Internal check only.",
+  "read_from_the_run": "delta_KPSFF, the fossil capital depreciation rate. It is an outcome in the run and an input path here. The one_depreciation_rate solves do not use it.",
   "upstream_commit": "846081a580a6033159d5c421632ad8f0b30d0ded",
   "file": "gvt_investment/Variables_Baseline.csv",
   "quarters": "2023Q1-2040Q4",
@@ -17,6 +18,48 @@
   },
   "solves": {
     "fitted_world_demand": {
+      "GDP": {
+        "max_abs_gap": 0.01223,
+        "worst_quarter": "2025Q1",
+        "signed_gap_worst_quarter": 0.01223,
+        "signed_gap_2040Q4": 0.00091
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.01402,
+        "worst_quarter": "2023Q1",
+        "signed_gap_worst_quarter": 0.01402,
+        "signed_gap_2040Q4": -0.00234
+      },
+      "EMIS": {
+        "max_abs_gap": 0.08804,
+        "worst_quarter": "2039Q3",
+        "signed_gap_worst_quarter": 0.08804,
+        "signed_gap_2040Q4": 0.08288,
+        "cumulative_gap_2027_2040": 0.04157
+      }
+    },
+    "printed_world_demand": {
+      "GDP": {
+        "max_abs_gap": 0.0346,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": -0.0346,
+        "signed_gap_2040Q4": -0.0346
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.01499,
+        "worst_quarter": "2040Q2",
+        "signed_gap_worst_quarter": -0.01499,
+        "signed_gap_2040Q4": -0.01485
+      },
+      "EMIS": {
+        "max_abs_gap": 0.07164,
+        "worst_quarter": "2039Q2",
+        "signed_gap_worst_quarter": 0.07164,
+        "signed_gap_2040Q4": 0.06472,
+        "cumulative_gap_2027_2040": 0.03348
+      }
+    },
+    "one_depreciation_rate": {
       "GDP": {
         "max_abs_gap": 0.01232,
         "worst_quarter": "2025Q1",
@@ -37,28 +80,7 @@
         "cumulative_gap_2027_2040": 0.04237
       }
     },
-    "printed_world_demand": {
-      "GDP": {
-        "max_abs_gap": 0.03437,
-        "worst_quarter": "2040Q4",
-        "signed_gap_worst_quarter": -0.03437,
-        "signed_gap_2040Q4": -0.03437
-      },
-      "GDP_R": {
-        "max_abs_gap": 0.0153,
-        "worst_quarter": "2040Q4",
-        "signed_gap_worst_quarter": -0.0153,
-        "signed_gap_2040Q4": -0.0153
-      },
-      "EMIS": {
-        "max_abs_gap": 0.07427,
-        "worst_quarter": "2040Q1",
-        "signed_gap_worst_quarter": 0.07427,
-        "signed_gap_2040Q4": 0.07354,
-        "cumulative_gap_2027_2040": 0.03424
-      }
-    },
-    "fitted_world_demand_and_prices": {
+    "one_depreciation_rate_fitted_prices": {
       "GDP": {
         "max_abs_gap": 0.0126,
         "worst_quarter": "2024Q4",

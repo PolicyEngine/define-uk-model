@@ -90,8 +90,8 @@ def test_the_one_measurement_is_reported_as_it_came_out():
     assert [c["parameter"] for c in CANDIDATES["candidates"]] == ["ROW_Pg"]
     solves = json.loads(
         (ROOT / "validation" / "cleanroom_results.json").read_text())["solves"]
-    before = solves["fitted_world_demand"]["GDP"]["max_abs_gap"]
-    after = solves["fitted_world_demand_and_prices"]["GDP"]["max_abs_gap"]
+    before = solves["one_depreciation_rate"]["GDP"]["max_abs_gap"]
+    after = solves["one_depreciation_rate_fitted_prices"]["GDP"]["max_abs_gap"]
     assert (before, after) == (0.01232, 0.0126)
 
 

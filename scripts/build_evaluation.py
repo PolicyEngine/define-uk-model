@@ -146,6 +146,9 @@ def build() -> dict:
             f"{actual['model']} in 2024 against {actual['external']} "
             f"published by DESNZ. {ALPHA_PP}"))
 
+    held = ("One outcome of the run is an input here: the fossil capital "
+            "depreciation rate, delta_KPSFF. ")
+    single = clean["solves"]["one_depreciation_rate"]
     against = _no_benchmark("Cached run of the upstream model at commit "
                             + clean["upstream_commit"][:7])
     test = "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
@@ -162,7 +165,7 @@ def build() -> dict:
             f"(in {g['worst_quarter']}); {g['signed_gap_2040Q4']:+} in 2040Q4. "
             f"Real GDP: {r['max_abs_gap']}. {how} Milestone 2 gate "
             f"(0.2%, issue #17): {_met(g, 0.002)}. Easier 1% mark: "
-            f"{_met(g, 0.01)}. {INTERNAL}"))
+            f"{_met(g, 0.01)}. {held}{INTERNAL}"))
     e = fitted["EMIS"]
     checks.append(_check(
         "cleanroom_emissions_gap", e["max_abs_gap"], "share", against, results,
@@ -171,7 +174,9 @@ def build() -> dict:
         f"{e['worst_quarter']}), fitted world demand; "
         f"{e['cumulative_gap_2027_2040']:+} summed over 2027-2040. With the "
         f"printed factor it is {printed['EMIS']['max_abs_gap']}: the "
-        f"fitted factor does not bring every series closer. {INTERNAL}"))
+        "fitted factor does not bring every series closer. "
+        f"{held}With the manual's one depreciation rate instead it is "
+        f"{single['EMIS']['max_abs_gap']}. {INTERNAL}"))
     checks.append(_check(
         "world_demand_factor", factor["fitted"], "quarterly growth factor",
         _no_benchmark(None),

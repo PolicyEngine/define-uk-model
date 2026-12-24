@@ -145,19 +145,20 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   expectation-regime labels, so comparing its variants compares a solve
   with itself ([docs/scenario-notes.md](docs/scenario-notes.md)).
 - **Clean-room model:** every printed equation is transcribed and the whole
-  model solves. With 39 forms found from the cached outputs, baseline GDP is within 1.23% of the upstream in every quarter
-  and emissions within 9.2% (issue #17; 44% low on GDP before the forms of
+  model solves. With 43 forms found from the cached outputs, baseline GDP is within 1.22% of the upstream in every quarter
+  and emissions within 8.8% (issue #17; 44% low on GDP before the forms of
   24 Nov 2026, 85% high on emissions before those of 27 Nov). Its nominal
   GDP response to green public investment does not reproduce the
   upstream's, so it says nothing about the multiplier. With the manual as
   printed GDP ends 48% low. It is a diagnostic only.
-  Eight of
-  the 39 keep the manual's equation and change its coefficients: six use
+  Four forms read the upstream run's own depreciation rate for fossil power
+  plant, which is an outcome of that run and an input here. Eight of
+  the 43 keep the manual's equation and change its coefficients: six use
   parameter values the upstream run prints, one (power-sector credit
   rationing) borrows the slopes of the non-financial-corporation equation,
   and one uses a world-demand growth factor (1.00742) fitted to the run's
   printed world-demand path. That fitted factor helps GDP and worsens emissions:
-  with the printed 1.007 the gaps are 3.4% on GDP and 7.4% on emissions.
+  with the printed 1.007 the gaps are 3.5% on GDP and 7.2% on emissions.
   Protocol: [REIMPLEMENTATION.md](REIMPLEMENTATION.md).
 - **Local only:** nothing is hosted and the upstream is never redistributed
   ([LICENSE-STATUS.md](LICENSE-STATUS.md)).

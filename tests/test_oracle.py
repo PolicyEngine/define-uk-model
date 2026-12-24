@@ -821,7 +821,7 @@ def test_divergent_equations_still_diverge():
 @requires_cached_run
 @pytest.mark.xfail(
     strict=True, raises=AssertionError,
-    reason="milestone 2: the whole-model solve is within 1.23% of the "
+    reason="milestone 2: the whole-model solve is within 1.22% of the "
     "oracle on GDP (worst in 2025Q1, where the price level is 1.2% high), "
     "not within the 2e-3 printing tolerance. With §3.1/§3.4 held at the "
     "oracle it is within 0.09% (tests/test_scenario_solver.py)",
