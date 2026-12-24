@@ -139,8 +139,8 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   Baseline. The mismatch lowers real GDP in 2027–2031, so served real GDP
   effects are understated for those years. The mismatch is in the upstream run's own parameter files, so
   only an upstream re-run with a matched Baseline removes it. A clean-room
-  counterfactual gives nine-tenths of the 2026 real-GDP effect (−1.03 a
-  quarter against −1.125) and finds most of it still there in 2040 (−0.92) (VALIDATION.md,
+  counterfactual gives nearly all of the 2026 real-GDP effect (−1.11 a
+  quarter against −1.125) and finds most of it still there in 2040 (−0.97) (VALIDATION.md,
   2026-11-24, 2026-11-27 and 2026-12-24).
 - **Capacity years:** years at the electricity capacity ceiling (three
   served fossil-fuel-ban scenarios, all in 2032) are a price-regime switch
@@ -150,14 +150,14 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   with itself ([docs/scenario-notes.md](docs/scenario-notes.md)).
 - **Clean-room model:** every printed equation is transcribed and the whole
   model solves. With 40 forms found from the cached outputs, baseline nominal GDP is
-  within 0.18% of the upstream in every quarter, real GDP within 0.56% and
-  emissions within 8.9%. Issue #17 asks for 0.2% on both GDP measures, so
+  within 0.30% of the upstream in every quarter, real GDP within 0.56% and
+  emissions within 8.8%. Issue #17 asks for 0.2% on both GDP measures, so
   milestone 2 is not met. Gas and oil prices and
   government investment follow the model's own price level, as they follow
   the upstream's in its files. The solve still reads the upstream's power
   subsidy and the spending that pays for it, which in the Baseline carry the
-  upstream's price level; pricing them with ours leaves the gaps at 0.179% and
-  0.559%. Its nominal GDP
+  upstream's price level; pricing them with ours leaves the gaps at 0.296% and
+  0.562%. Its nominal GDP
   response to green public investment is -0.08 per pound for the spending
   alone and 0.96 with the subsidy also removed, as in the upstream's file,
   against 2.25, so it says nothing about the multiplier. With the manual as
@@ -168,7 +168,9 @@ Details, tolerances and the run record: [VALIDATION.md](VALIDATION.md).
   rationing) borrows the slopes of the non-financial-corporation equation,
   and one uses a world-demand growth factor (1.00742) fitted to the run's
   printed world-demand path. That fitted factor helps GDP and worsens emissions:
-  with the printed 1.007 the gaps are 3.5% on nominal GDP, 1.7% on real GDP and 7.8% on emissions.
+  with the printed 1.007 the gaps are 3.3% on nominal GDP, 1.8% on real GDP and 7.7% on emissions.
+  World prices are read from the upstream's own level column, so they are an
+  input and test nothing.
   Protocol: [REIMPLEMENTATION.md](REIMPLEMENTATION.md).
 - **Local only:** nothing is hosted and the upstream is never redistributed
   ([LICENSE-STATUS.md](LICENSE-STATUS.md)).

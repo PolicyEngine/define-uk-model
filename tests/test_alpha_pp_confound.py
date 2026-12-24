@@ -300,7 +300,7 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     in 2027", the assumption behind the top of every published range (2.25
     for the multiplier, +252 for cumulative real GDP), is the case this
     evidence does not support; the policy-only cumulative real GDP effect
-    of green public investment is nearer +314 than +252 (the
+    of green public investment is nearer +315 to +319 than +252 (the
     two closures).
 
     What it does not reproduce is the transition. The cached run opens
@@ -322,7 +322,10 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     Since the lagged mark-up (2026-12-24) the values are those in ``want``:
     real GDP -1.03 / -0.90 in 2026, -62 / -62 over 2027-2040, nominal 196 /
     250. The transition is explained: it is the policy files' own 2022Q4
-    mark-up (test_producer_price.py), which this test leaves out.
+    mark-up (test_producer_price.py), which this test leaves out. With world
+    price growth at full precision (same day): real GDP -1.11 / -0.89 in
+    2026, -67 / -63 over 2027-2040, nominal 185 / 258. The two limits lost
+    with the lagged mark-up hold again (the next two tests).
     """
     from define_uk.model.scenario import load_reference, scenario_inputs, solve_path
     from define_uk.model.sectors import build_registry
@@ -351,9 +354,9 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
     want = {  # hold: (real 2026, real 2040Q4, real 2027-40 sum, nominal 2026,
         #          band of real 2026 / observed, nominal 2026 / observed,
         #          raw, scaled)
-        (): (-1.0262, -0.9204, -62.20, 0.8364, (0.95, 1.0), 3.346, 0.10, 1.606),
-        UNDIAGNOSED: (-0.8987, -1.2116, -61.60, 1.0865, (0.7, 0.95), 4.346,
-                      -0.50, 1.616),
+        (): (-1.1090, -0.9664, -66.52, 0.5557, (0.95, 1.0), 2.223, 0.22, 1.337),
+        UNDIAGNOSED: (-0.8893, -1.1955, -62.54, 1.0827, (0.7, 0.95), 4.331,
+                      -0.58, 1.596),
     }
     nominal_sums = []
     for hold, (r26, r40, rsum, n26, band, nratio, raw, scaled) in want.items():
@@ -393,13 +396,10 @@ def test_clean_room_alpha_pp_counterfactual_persists_after_2026():
         # A building price effect: far more than the 20.5 the published
         # range allows for in the multiplier's numerator.
         assert nominal_sums[-1] > 100
-    assert nominal_sums == pytest.approx([196.1, 250.5], abs=0.5)
+    assert nominal_sums == pytest.approx([184.7, 257.8], abs=0.5)
 
 
 @requires_cached_run
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="with the lagged "
-                   "mark-up (2026-12-24) the clean-room real GDP effect in 2026 "
-                   "is 0.912 of the cached run's, below the 0.95 it had to reach")
 def test_clean_room_alpha_pp_real_effect_in_2026_is_within_5_percent():
     effect, _ = _alpha_effect(())
     observed = -1.125  # asserted from the files in the test above
@@ -407,9 +407,6 @@ def test_clean_room_alpha_pp_real_effect_in_2026_is_within_5_percent():
 
 
 @requires_cached_run
-@pytest.mark.xfail(strict=True, raises=AssertionError, reason="with the lagged "
-                   "mark-up (2026-12-24) the two closures' nominal sums differ "
-                   "by a factor of 1.277, just under the 1.3 asserted before")
 def test_clean_room_alpha_pp_closures_disagree_on_nominal_gdp():
     from test_full_model import FORMERLY_UNDIAGNOSED
     sums = []

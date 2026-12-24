@@ -85,8 +85,10 @@ def measure() -> dict:
     alpha = _alpha_pp()
     price = derived.world_price_growth(_run_root() / _TABLES / BASELINE)
     given = {name: [r[name] for r in ref] for name in PRICED_BY_THE_RUN}
-    # The last two keep Eq. (49) as printed and the run's own nominal
-    # columns: the model as it stood before the lagged mark-up, and the one
+    printed_rate = {"ROW_Pg": [r["RoW_Pg"] for r in ref]}
+    # printed_world_prices is the model as it stood before the derived world
+    # price growth. The last two also keep Eq. (49) as printed and the run's
+    # own nominal columns: the model as it stood before the lagged mark-up, and the one
     # measurement fixed in advance by
     # validation/growth_parameter_candidates.json, which was made on it.
     solves = {
@@ -95,7 +97,8 @@ def measure() -> dict:
         for name, fitted, lagged, extra in (
             ("fitted_world_demand", True, True, {}),
             ("printed_world_demand", False, True, {}),
-            ("printed_markup", True, False, given),
+            ("printed_world_prices", True, True, printed_rate),
+            ("printed_markup", True, False, {**given, **printed_rate}),
             ("printed_markup_fitted_prices", True, False,
              {**given, "ROW_Pg": price}))}
     p_p = [r["P_P"] for r in ref]

@@ -116,25 +116,24 @@ def test_the_columns_are_solved_with_the_producer_price_of_the_same_quarter():
         for name, eq in solved.items():
             again = eq.func(path[t], path[t - 1])
             assert again == pytest.approx(path[t][name], rel=1e-8, abs=1e-6), (name, t)
-    # Not the run's price level: ours is up to 0.30% off it.
+    # Not the run's price level: ours is up to 0.58% off it.
     gap = max(abs(path[t]["P_P"] / ref[t]["P_P"] - 1) for t in _SIM)
-    assert gap == pytest.approx(0.0030, abs=1e-4)
+    assert gap == pytest.approx(0.0058, abs=1e-4)
 
 
 def test_what_reading_the_runs_prices_was_worth():
-    """The committed measurement. At the headline solve, where our producer
-    price is within 0.30% of the run's, reading the run's prices was worth
-    under 0.01 points on either GDP gap. With the printed world-demand factor
-    it had flattered the emissions gap by 0.7 points (7.05% to 7.77%); the
-    7.05% was measured before the change."""
+    """The committed measurement at the headline solve: reading the run's
+    prices is worth under 0.01 points on either GDP gap. It is worth 0.2
+    points on emissions, in the other direction. With the printed
+    world-demand factor it had flattered the emissions gap by 0.7 points
+    when the change was made (7.05% to 7.77%, before world price growth at
+    full precision; VALIDATION.md)."""
     results = json.loads((ROOT / "validation" / "cleanroom_results.json").read_text())
     ours = results["solves"]["fitted_world_demand"]
     runs = results["run_price_level_read"]["solves"]["all_three"]
-    assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00178, 0.0018)
-    assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00559, 0.00557)
-    assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.08868, 0.08915)
-    printed = results["solves"]["printed_world_demand"]["EMIS"]["max_abs_gap"]
-    assert printed == 0.0777 and round(printed - 0.0705, 3) == 0.007
+    assert (ours["GDP"]["max_abs_gap"], runs["GDP"]["max_abs_gap"]) == (0.00297, 0.00295)
+    assert (ours["GDP_R"]["max_abs_gap"], runs["GDP_R"]["max_abs_gap"]) == (0.00562, 0.00564)
+    assert (ours["EMIS"]["max_abs_gap"], runs["EMIS"]["max_abs_gap"]) == (0.0875, 0.08978)
 
 
 def _reads(eq, path):

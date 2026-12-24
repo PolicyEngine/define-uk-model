@@ -18,6 +18,48 @@
   "solves": {
     "fitted_world_demand": {
       "GDP": {
+        "max_abs_gap": 0.00297,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": 0.00297,
+        "signed_gap_2040Q4": 0.00297
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.00562,
+        "worst_quarter": "2039Q2",
+        "signed_gap_worst_quarter": -0.00562,
+        "signed_gap_2040Q4": -0.0051
+      },
+      "EMIS": {
+        "max_abs_gap": 0.0875,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": 0.0875,
+        "signed_gap_2040Q4": 0.0875,
+        "cumulative_gap_2027_2040": 0.03507
+      }
+    },
+    "printed_world_demand": {
+      "GDP": {
+        "max_abs_gap": 0.03306,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": -0.03306,
+        "signed_gap_2040Q4": -0.03306
+      },
+      "GDP_R": {
+        "max_abs_gap": 0.01811,
+        "worst_quarter": "2040Q4",
+        "signed_gap_worst_quarter": -0.01811,
+        "signed_gap_2040Q4": -0.01811
+      },
+      "EMIS": {
+        "max_abs_gap": 0.07693,
+        "worst_quarter": "2040Q2",
+        "signed_gap_worst_quarter": 0.07693,
+        "signed_gap_2040Q4": 0.07655,
+        "cumulative_gap_2027_2040": 0.03042
+      }
+    },
+    "printed_world_prices": {
+      "GDP": {
         "max_abs_gap": 0.00178,
         "worst_quarter": "2032Q4",
         "signed_gap_worst_quarter": 0.00178,
@@ -35,27 +77,6 @@
         "signed_gap_worst_quarter": 0.08868,
         "signed_gap_2040Q4": 0.08868,
         "cumulative_gap_2027_2040": 0.03634
-      }
-    },
-    "printed_world_demand": {
-      "GDP": {
-        "max_abs_gap": 0.0346,
-        "worst_quarter": "2040Q4",
-        "signed_gap_worst_quarter": -0.0346,
-        "signed_gap_2040Q4": -0.0346
-      },
-      "GDP_R": {
-        "max_abs_gap": 0.01734,
-        "worst_quarter": "2040Q2",
-        "signed_gap_worst_quarter": -0.01734,
-        "signed_gap_2040Q4": -0.01729
-      },
-      "EMIS": {
-        "max_abs_gap": 0.0777,
-        "worst_quarter": "2040Q2",
-        "signed_gap_worst_quarter": 0.0777,
-        "signed_gap_2040Q4": 0.07761,
-        "cumulative_gap_2027_2040": 0.03146
       }
     },
     "printed_markup": {
@@ -106,107 +127,107 @@
     "solves": {
       "P_GAS": {
         "GDP": {
-          "max_abs_gap": 0.0018,
-          "worst_quarter": "2032Q4",
-          "signed_gap_worst_quarter": 0.0018,
-          "signed_gap_2040Q4": 0.00129
+          "max_abs_gap": 0.00294,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.00294,
+          "signed_gap_2040Q4": 0.00294
         },
         "GDP_R": {
-          "max_abs_gap": 0.00554,
+          "max_abs_gap": 0.00555,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00554,
-          "signed_gap_2040Q4": -0.00424
+          "signed_gap_worst_quarter": -0.00555,
+          "signed_gap_2040Q4": -0.00502
         },
         "EMIS": {
-          "max_abs_gap": 0.08876,
+          "max_abs_gap": 0.08828,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.08876,
-          "signed_gap_2040Q4": 0.08876,
-          "cumulative_gap_2027_2040": 0.03615
+          "signed_gap_worst_quarter": 0.08828,
+          "signed_gap_2040Q4": 0.08828,
+          "cumulative_gap_2027_2040": 0.03527
         }
       },
       "P_OIL": {
         "GDP": {
-          "max_abs_gap": 0.00178,
-          "worst_quarter": "2032Q4",
-          "signed_gap_worst_quarter": 0.00178,
-          "signed_gap_2040Q4": 0.00124
+          "max_abs_gap": 0.00297,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.00297,
+          "signed_gap_2040Q4": 0.00297
         },
         "GDP_R": {
-          "max_abs_gap": 0.00559,
+          "max_abs_gap": 0.00562,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00559,
-          "signed_gap_2040Q4": -0.00429
+          "signed_gap_worst_quarter": -0.00562,
+          "signed_gap_2040Q4": -0.00509
         },
         "EMIS": {
-          "max_abs_gap": 0.08915,
+          "max_abs_gap": 0.08914,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.08915,
-          "signed_gap_2040Q4": 0.08915,
-          "cumulative_gap_2027_2040": 0.03592
+          "signed_gap_worst_quarter": 0.08914,
+          "signed_gap_2040Q4": 0.08914,
+          "cumulative_gap_2027_2040": 0.03566
         }
       },
       "GCF_GVTBASE": {
         "GDP": {
-          "max_abs_gap": 0.00185,
-          "worst_quarter": "2038Q1",
-          "signed_gap_worst_quarter": -0.00185,
-          "signed_gap_2040Q4": 0.00114
+          "max_abs_gap": 0.00297,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.00297,
+          "signed_gap_2040Q4": 0.00297
         },
         "GDP_R": {
-          "max_abs_gap": 0.00563,
+          "max_abs_gap": 0.00572,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00563,
-          "signed_gap_2040Q4": -0.00435
+          "signed_gap_worst_quarter": -0.00572,
+          "signed_gap_2040Q4": -0.00522
         },
         "EMIS": {
-          "max_abs_gap": 0.08863,
+          "max_abs_gap": 0.08734,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.08863,
-          "signed_gap_2040Q4": 0.08863,
-          "cumulative_gap_2027_2040": 0.03636
+          "signed_gap_worst_quarter": 0.08734,
+          "signed_gap_2040Q4": 0.08734,
+          "cumulative_gap_2027_2040": 0.03501
         }
       },
       "all_three": {
         "GDP": {
-          "max_abs_gap": 0.0018,
-          "worst_quarter": "2038Q1",
-          "signed_gap_worst_quarter": -0.0018,
-          "signed_gap_2040Q4": 0.00118
+          "max_abs_gap": 0.00295,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.00295,
+          "signed_gap_2040Q4": 0.00295
         },
         "GDP_R": {
-          "max_abs_gap": 0.00557,
+          "max_abs_gap": 0.00564,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00557,
-          "signed_gap_2040Q4": -0.0043
+          "signed_gap_worst_quarter": -0.00564,
+          "signed_gap_2040Q4": -0.00514
         },
         "EMIS": {
-          "max_abs_gap": 0.08915,
+          "max_abs_gap": 0.08978,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.08915,
-          "signed_gap_2040Q4": 0.08915,
-          "cumulative_gap_2027_2040": 0.03575
+          "signed_gap_worst_quarter": 0.08978,
+          "signed_gap_2040Q4": 0.08978,
+          "cumulative_gap_2027_2040": 0.03582
         }
       },
       "none_and_the_subsidy_from_our_prices": {
         "GDP": {
-          "max_abs_gap": 0.00179,
-          "worst_quarter": "2032Q4",
-          "signed_gap_worst_quarter": 0.00179,
-          "signed_gap_2040Q4": 0.00125
+          "max_abs_gap": 0.00296,
+          "worst_quarter": "2040Q4",
+          "signed_gap_worst_quarter": 0.00296,
+          "signed_gap_2040Q4": 0.00296
         },
         "GDP_R": {
-          "max_abs_gap": 0.00559,
+          "max_abs_gap": 0.00562,
           "worst_quarter": "2039Q2",
-          "signed_gap_worst_quarter": -0.00559,
-          "signed_gap_2040Q4": -0.00429
+          "signed_gap_worst_quarter": -0.00562,
+          "signed_gap_2040Q4": -0.00509
         },
         "EMIS": {
-          "max_abs_gap": 0.08867,
+          "max_abs_gap": 0.08733,
           "worst_quarter": "2040Q4",
-          "signed_gap_worst_quarter": 0.08867,
-          "signed_gap_2040Q4": 0.08867,
-          "cumulative_gap_2027_2040": 0.03637
+          "signed_gap_worst_quarter": 0.08733,
+          "signed_gap_2040Q4": 0.08733,
+          "cumulative_gap_2027_2040": 0.03502
         }
       }
     }
