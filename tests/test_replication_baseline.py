@@ -7,7 +7,7 @@ placing the 216-quarter run on 1987Q1–2040Q4.
 
 Known divergence (recorded in VALIDATION.md): the pinned commit's EMIS path
 sits below Table 4 and drifts with horizon (−3.5% in 2025 to −23% in 2040)
-while the macro block matches — a vintage/calibration difference between the
+while growth, unemployment, population and labour force match — a vintage/calibration difference between the
 published table and the pinned code. The emissions comparison is therefore
 asserted at its OBSERVED divergence (to catch further drift), not at
 replication tolerance.

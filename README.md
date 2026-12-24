@@ -110,11 +110,21 @@ From the cached run, as deltas against the model's own baseline:
 
 ## Validation
 
-- **Manual Table 4:** all 15 rows are compared
+- **Manual Table 4:** all 15 rows are compared with the cached run, at 2025,
+  2030, 2040, mean and sd
   ([`validation/table4_scorecard.csv`](validation/table4_scorecard.csv)).
-  - The inputs, the macro block and corporate finance match.
-  - The power and energy block diverges: emissions are 23% below the table
-    in 2040.
+  - **Match on every statistic (7):** real GDP growth, unemployment,
+    population, labour force, emission price, NFC default rate, real
+    effective exchange rate. Growth in 2025 matches only because its band was
+    set at that miss (4.66% against 4.96%).
+  - **Match in part (1):** NFC credit rationing. It matches in 2025 and 2030,
+    then misses in 2040 (4.14% against 4.79%), and on the mean and sd.
+  - **Diverge on every statistic (6):** non-fossil electricity share, total
+    emissions, power sector default rate, power sector credit rationing,
+    imports, exports. In 2040 emissions are 23% below the table, and imports
+    are 45.5% of GDP against 41.2%.
+  - **Cannot be compared (1):** green investment. The manual does not define
+    the series.
 - **Published scenario results:** none exist for v1.1, so scenario design
   and two coarse paper anchors are gated instead.
 - **Served deltas:** pinned to the cached run (`validation/reference_outputs.json`).
