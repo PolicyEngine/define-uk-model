@@ -1,24 +1,26 @@
 """Opt-in empirically derived equation forms (NOT the manual as printed).
 
-Forty equations where the pinned upstream run's numbers depart from
+Forty-four equations where the pinned upstream run's numbers depart from
 the DEFINE-UK Model Manual v1.1 as printed, with the form those numbers do
-follow, two the manual uses but never defines, and three it calls exogenous
+follow, three the manual uses but never defines, and three it calls exogenous
 that carry the run's price level. Each form was found from
 the cached output CSVs alone (lag swaps, one-column and ratio searches over
 every printed variable; round 2 of the 6 Nov 2026 review; consumption and
 the equity revaluations on 24 Nov 2026; the run's own parameter values and
-six more forms on 27 Nov 2026; the producer price on 24 Dec 2026) and is
+six more forms on 27 Nov 2026; the producer price,
+the fossil depreciation rate and the two power generation costs on
+24 Dec 2026) and is
 pinned against the oracle in
 ``tests/test_oracle.py::ORACLE_FORMS``. None was taken from the upstream
 source code.
 
 The default registry is the manual as printed. ``build_registry(
-forms="empirical")`` replaces these 40 equations in place (same variable,
-same manual_ref, same solve order) and adds the five of ``ADDED_FORMS``, so
+forms="empirical")`` replaces these 44 equations in place (same variable,
+same manual_ref, same solve order) and adds the six of ``ADDED_FORMS``, so
 a solve can be run both ways and the difference attributed equation by
 equation.
 
-Eight of the 40 keep the manual's printed equation and change only its
+Eight of the 44 keep the manual's printed equation and change only its
 coefficients, from three different sources:
 
 * six use parameter values the run itself prints (``RUN_PARAMETERS``),
@@ -30,7 +32,7 @@ coefficients, from three different sources:
   ``ROW_DG_IMPLIED``) fitted to the run's printed ROW_DR path. The run
   prints 1.007.
 
-The fossil-fuel ban branch of Eqs. (97)-(98) reads an exogenous switch
+The fossil-fuel ban branch of Eqs. (97)-(98) and (127) reads an exogenous switch
 ``FF_BAN`` (1 from the quarter the ban binds, else 0; default 0): the
 manual prints no ban branch, so there is no manual variable to read.
 """
@@ -41,6 +43,7 @@ from typing import Callable, Mapping
 
 import math
 
+from .calibration import INITIAL_VALUES
 from .calibration import PARAMETERS as _P
 from .registry import Equation, Registry
 from .sectors import ecosystem, power
@@ -101,6 +104,15 @@ def _liability_rate(j: str, spr: str, sigma: str, delta: str):
 
 
 # name -> (why, func(state, lag))
+def _nff_capital(l: State) -> float:
+    """Non-fossil power capital, private and public."""
+    return l["K_PSNFF"] + l["K_GVTNFF"]
+
+
+def _nff_capital_share(l: State) -> float:
+    return _nff_capital(l) / (l["K_PS"] + l["K_GVTNFF"])
+
+
 EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
     "GCF": (
         "Eq. (23) + SPEND_GVTPS - SUBS_PS: on-balance-sheet green public "
@@ -377,11 +389,58 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
         "capacity (tests/test_producer_price.py).",
         lambda s, l: (1.0 + l["mu"]) * l["UC"],
     ),
+    # Fossil power capital depreciates at its own rate (2026-12-24). The rate
+    # is solved (ADDED_FORMS["delta_KPSFF"]), never read from the run.
+    # Eq. (136) also depreciates fossil capital; it stays as printed.
+    "K_PSFFR": (
+        "Eq. (127) at the fossil rate delta_KPSFF in place of delta_KPS, "
+        "and zero while FF_BAN is on (the run scraps the stock when the "
+        "capital ban binds).",
+        lambda s, l: 0.0 if _ban(s)
+        else (1.0 - s["delta_KPSFF"]) * l["K_PSFFR"] + s["GCF_PSFFR"],
+    ),
+    "DSR_PS": (
+        "Eq. (137) with fossil capital depreciated at delta_KPSFF and "
+        "non-fossil capital at Eq. (130)'s constant.",
+        lambda s, l: (s["YD_PS"] - s["delta_KPSFF"] * l["K_PSFF"]
+                      - s["delta_KPS"] * l["K_PSNFF"] + s["INTP_PS"])
+        / s["INTP_PS"],
+    ),
+    # The two generation costs (2026-12-24). The run does not follow the
+    # manual here, and on the fossil side what it does looks like a slip: the
+    # fossil cost carries the NON-fossil share and depreciates NON-fossil
+    # capital. This reproduces the run. It is not a claim that the run is
+    # right, and the manual registry keeps Eqs. (78)-(79) as printed.
+    "COST_PSNFF": (
+        "Eq. (78) with operating cost shared by last quarter's non-fossil "
+        "share of generating capital, not of generation (beta_NFF). "
+        "Non-fossil capital includes the government's, K_GVTNFF.",
+        lambda s, l: s["ITAX_PSNFF"]
+        + (s["IC_PSPS"] + s["IC_OPPS"]) * _nff_capital_share(l)
+        + s["delta_KPS"] * _nff_capital(l),
+    ),
+    "COST_PSFF": (
+        "Eq. (79) with the same NON-fossil capital share, where the manual "
+        "has the fossil share of generation, and the fossil rate delta_KPSFF "
+        "applied to NON-fossil capital, where the manual has fossil capital.",
+        lambda s, l: s["ITAX_PSFF"] + s["IC_FUELPS"]
+        + (s["IC_PSPS"] + s["IC_OPPS"]) * _nff_capital_share(l)
+        + s["delta_KPSFF"] * _nff_capital(l),
+    ),
 }
 
 
 def _profit_rate(s: State, revenue: float, cost: float, capital: float) -> float:
     return (revenue - cost) / capital if capital else 0.0
+
+
+# Table 6's fossil depreciation rate times its fossil utilisation, both the
+# 2022Q4 values: 0.01227 x 0.3083. Not fitted.
+_FF_WEAR = INITIAL_VALUES["delta_KPSFF"] * INITIAL_VALUES["u_FF"]
+
+
+def _fossil_depreciation(s: State, l: State) -> float:
+    return _FF_WEAR / l["u_FF"] if l["u_FF"] else l["delta_KPSFF"]
 
 
 # Variables the manual reads but never defines, so the manual registry has
@@ -430,12 +489,24 @@ ADDED_FORMS: dict[str, tuple[str, str, str, Callable[[State, State], float]]] = 
         "Baseline government investment: the run's real path times our P_P.",
         lambda s, l: s["GCF_GVTBASE_REAL"] * s["P_P"],
     ),
+    "delta_KPSFF": (
+        "§3.3.2 eq. (130)[FF]", "calibrated",
+        "Depreciation rate of fossil power capital. Table 6 gives its first "
+        "value and no equation prints how it moves. In the run it is "
+        "inversely proportional to last quarter's fossil utilisation, "
+        "delta_KPSFF(2022Q4) u_FF(2022Q4) / u_FF(-1): plant that runs half "
+        "as much retires twice as fast. Both 2022Q4 values are Table 6's, so "
+        "nothing is fitted. Once fossil plant stands idle (u_FF = 0) the "
+        "rate keeps its last value. Neither exp_KPSFF nor T_KPSFFoffset of "
+        "Table 5 appears in it.",
+        _fossil_depreciation,
+    ),
 }
 
 
 def apply(registry: Registry) -> None:
-    """Replace the 40 manual equations with their empirical forms in place
-    and add the five of ``ADDED_FORMS``."""
+    """Replace the 44 manual equations with their empirical forms in place
+    and add the six of ``ADDED_FORMS``."""
     by_name = {eq.name: eq for eq in registry}
     for name, (_why, func) in EMPIRICAL_FORMS.items():
         old = by_name[name]
