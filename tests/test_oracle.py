@@ -482,7 +482,13 @@ DIVERGENT.update({
     "COST_PSNFF": "Eq. (78): " + _COST + "36%",
     "COST_PSFF": "Eq. (79): " + _COST + "94%. Reading this column from the "
                  "run takes the 2040Q4 emissions gap from 9.2% to 0.7%",
-    "K_PSFFR": "Eq. (127): " + _RATE,
+    "K_PSFFR": "Eq. (127): the cause is the manual's single depreciation "
+               "rate, 0.01227 a quarter. The run's fossil rate delta_KPSFF "
+               "moves from 0.011 to 0.055 in the Baseline and differs by "
+               "scenario. The equation for that rate is not in the manual: "
+               "an open question for the authors. Reading the rate from the "
+               "run was tried once and not adopted, because it is an outcome "
+               "of the run (VALIDATION.md, 2026-12-24)",
     "DSR_PS": "Eq. (137): " + _RATE,
     "ILLIQ_PS": "Eq. (136): " + _RATE + "; that does not explain all of it",
     "P_P": "Eq. (49): off by at most 1.3%, only in the first six quarters "

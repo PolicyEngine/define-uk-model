@@ -143,9 +143,20 @@ default solve does not use it.
 With all of the above the whole-model baseline is within 1.23% of the
 oracle on GDP (worst in 2025Q1) and emissions end 9.2% high.
 
-What is still not reproduced one equation at a time: the green-bond gilt
-stock of GPI + Green Bonds and the housing retrofit subsidy, neither of
-which has a manual equation (`tests/test_oracle.py::DIVERGENT`).
+What is still not reproduced one equation at a time
+(`tests/test_oracle.py::DIVERGENT`):
+
+- the green-bond gilt stock of GPI + Green Bonds and the housing retrofit
+  subsidy, neither of which has a manual equation;
+- the cost of non-fossil and fossil generation, Eqs. (78) and (79), which
+  miss by up to 36% and 94% in the Baseline at the manual's depreciation
+  rate (fossil 91% at the run's own). The form is open;
+- fossil capital, the debt service ratio and illiquidity, Eqs. (127), (137)
+  and (136). The manual prints one depreciation rate for power capital; the
+  run's fossil rate moves from 0.011 to 0.055 in the Baseline, and its
+  equation is not in the manual. This is an open question for the authors.
+  It explains the first two and part of the third;
+- the producer price, Eq. (49), in the first six quarters, by at most 1.3%.
 
 ### Whole model (2026-11-06, round 4)
 
