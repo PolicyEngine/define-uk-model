@@ -220,11 +220,16 @@ EMPIRICAL_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
         lambda s, l: s["DIVP_NFC"] + s["DIVP_PS"] - s["DIVN_ROW"],
     ),
     "LENDM_GVT": (
-        "Eq. (281) with SUBS_GVT = SPEND_GVTPS: the government pays for the "
-        "power subsidy (baseline, = SUBS_PS) and for on-balance-sheet green "
-        "public power investment (GPI); within the printing bound of the "
-        "difference of large numbers in every comparison file.",
-        lambda s, l: s["YD_GVT"] - (s["CONS_GVT"] + s["GCF_GVT"] + s["SPEND_GVTPS"]),
+        "Eq. (281) with SUBS_GVT = SPEND_GVTPS + SUBS_HH: the government pays "
+        "for the power subsidy (baseline, = SUBS_PS), for on-balance-sheet "
+        "green public power investment (GPI) and for the housing retrofit "
+        "subsidy. Within the printing bound in all five comparison files "
+        "(tests/test_oracle.py). Until 2026-12-25 the form had no SUBS_HH "
+        "and this note claimed the same fit; it missed from 2027Q1 in the "
+        "two files that pay the housing subsidy. The households' side of "
+        "that subsidy is in policy.py.",
+        lambda s, l: s["YD_GVT"] - (s["CONS_GVT"] + s["GCF_GVT"] + s["SPEND_GVTPS"]
+                                    + (s["SUBS_HH"] if "SUBS_HH" in s else 0.0)),
     ),
     "DIVR_PS": (
         "Eq. (93) dividing by EQL_NMFI - EQN_RoW.",

@@ -245,7 +245,8 @@ One equation at a time
 (`tests/test_oracle.py::DIVERGENT`):
 
 - the green-bond gilt stock of GPI + Green Bonds and the housing retrofit
-  subsidy, neither of which has a manual equation;
+  subsidy, neither of which has a manual equation (the subsidy and the housing
+  rules now have opt-in forms, *The other cached scenarios* below);
 - illiquidity, Eq. (136), which at the manual's one depreciation rate does not
   reproduce. A form that does (two rates, last quarter's capital, and the
   subsidy both added to inflows and taken from outflows) was found while
@@ -417,6 +418,131 @@ orders are shown.
 Every combination is in `validation/multiplier_breakdown.json`, written by
 `scripts/multiplier_breakdown.py` (`--check` with a cached run).
 
+### The other cached scenarios (2026-12-25)
+
+Until now the model had been solved for the Baseline and for green public
+investment only. It now solves all 17 distinct cached paths, with the
+stock-flow check holding in each. This compares the model with the run its
+forms were found from. It is an internal check: not validation, not an
+estimate of any policy, and not served. Milestone 2 stays open.
+
+**Result.** The model follows the run in the Baseline and 11 policy scenarios:
+within 0.34% on nominal GDP, 0.27% on real GDP and 0.65% on emissions, with
+the world-demand factor fitted to the run. With the manual's 1.007 the limits
+are 3.46%, 1.36% and 1.74%. In the five scenarios marked † the run reaches its
+generating capacity, which the model cannot reproduce. Four of them are
+missed; in the fifth, unexpected enforcement with the subsidy, the shortage is
+brief and GDP stays within 0.24%.
+
+Largest gap in any quarter, 2023Q1-2040Q4, fitted (1.00742) / printed (1.007):
+
+| Scenario | Nominal GDP | Real GDP | Emissions |
+|---|---|---|---|
+| Baseline | 0.20% / 3.40% | 0.07% / 1.32% | 0.48% / 1.19% |
+| GPI + Green Bonds | 0.33% / 3.33% | 0.27% / 1.28% | 0.15% / 0.76% |
+| Green Power Subsidy | 0.20% / 3.38% | 0.08% / 1.34% | 0.08% / 0.82% |
+| Housing Regulation + Subsidy | 0.20% / 3.45% | 0.08% / 1.30% | 0.65% / 1.73% |
+| Housing Regulation | 0.22% / 3.39% | 0.08% / 1.32% | 0.50% / 1.31% |
+| Both Regulations + Subsidies | 0.25% / 3.41% | 0.21% / 1.36% | 0.43% / 1.08% |
+| Fossil Fuel Ban + Subsidy | 0.26% / 3.39% | 0.20% / 1.33% | 0.38% / 0.84% |
+| Fossil Fuel Ban + Subsidy, false confidence | 0.24% / 3.41% | 0.20% / 1.34% | 0.38% / 0.84% |
+| Fossil Fuel Ban, false confidence | 0.30% / 3.42% | 0.23% / 1.33% | 0.23% / 0.80% |
+| Power Sector Subsidy, false confidence | 0.18% / 3.42% | 0.08% / 1.35% | 0.55% / 1.08% |
+| Fossil Fuel Ban + Subsidy, poor credibility | 0.20% / 3.40% | 0.08% / 1.33% | 0.50% / 0.90% |
+| Fossil Fuel Ban, poor credibility | 0.23% / 3.40% | 0.08% / 1.32% | 0.31% / 0.86% |
+| Fossil Fuel Ban, mutual trust † | 0.48% / 3.86% | 1.10% / 1.45% | 1.48% / 1.80% |
+| Fossil Fuel Ban, no forward guidance † | 26.08% / 28.73% | 26.55% / 25.66% | 18.68% / 19.28% |
+| Fossil Fuel Ban + Subsidy, no forward guidance † | 3.33% / 6.80% | 6.55% / 6.01% | 5.42% / 5.89% |
+| Fossil Fuel Ban, unexpected enforcement † | 3.22% / 6.69% | 7.33% / 6.76% | 4.98% / 4.80% |
+| Fossil Fuel Ban + Subsidy, unexpected enforcement † | 0.19% / 3.51% | 0.23% / 1.36% | 0.53% / 0.94% |
+
+Sum of the policy effect over 2027Q1-2040Q4, ours fitted / ours printed / run:
+
+| Scenario minus Baseline | Nominal GDP, £bn | Real GDP, £bn | Emissions, MtCO2e |
+|---|---|---|---|
+| GPI + Green Bonds | +263.1 / +269.1 / +205.1 | +283.0 / +287.3 / +252.2 | -568.0 / -562.9 / -580.1 |
+| Green Power Subsidy | -253.7 / -255.0 / -252.9 | -63.1 / -65.7 / -47.3 | -521.3 / -519.5 / -531.5 |
+| Housing Regulation + Subsidy | +278.1 / +257.9 / +271.1 | -154.5 / -154.3 / -149.9 | -427.1 / -426.4 / -426.1 |
+| Housing Regulation | +194.1 / +182.0 / +186.4 | -108.1 / -107.3 / -104.2 | -216.5 / -216.5 / -216.6 |
+| Both Regulations + Subsidies | -93.3 / -113.9 / -115.8 | -79.0 / -85.0 / -83.0 | -961.8 / -957.3 / -967.8 |
+| Fossil Fuel Ban + Subsidy | -251.4 / -250.8 / -267.4 | -61.8 / -63.0 / -63.1 | -511.9 / -508.1 / -517.7 |
+| Fossil Fuel Ban + Subsidy, false confidence | -261.3 / -261.2 / -279.4 | -70.0 / -71.3 / -74.6 | -511.9 / -508.1 / -517.8 |
+| Fossil Fuel Ban, false confidence | -166.8 / -164.4 / -197.0 | -54.2 / -54.0 / -68.1 | -409.7 / -403.9 / -416.9 |
+| Power Sector Subsidy, false confidence | -53.2 / -57.0 / -54.3 | -50.2 / -50.4 / -42.4 | -281.0 / -280.9 / -283.5 |
+| Fossil Fuel Ban + Subsidy, poor credibility | -144.2 / -145.7 / -151.9 | -49.8 / -50.4 / -45.5 | -393.6 / -391.7 / -397.9 |
+| Fossil Fuel Ban, poor credibility | +3.7 / +3.5 / -11.7 | -44.0 / -42.8 / -45.1 | -213.6 / -210.1 / -217.8 |
+| Fossil Fuel Ban, mutual trust † | -163.7 / -162.5 / -7.5 | -51.8 / -52.3 / -61.8 | -409.8 / -403.9 / -398.5 |
+| Fossil Fuel Ban, no forward guidance † | +30.4 / +24.8 / +8853.2 | -71.2 / -71.3 / -4144.2 | -113.3 / -111.4 / -121.3 |
+| Fossil Fuel Ban + Subsidy, no forward guidance † | -114.5 / -120.0 / +1142.4 | -85.2 / -86.6 / -359.8 | -300.0 / -299.3 / -243.7 |
+| Fossil Fuel Ban, unexpected enforcement † | -19.6 / -22.7 / +1159.1 | -58.3 / -58.3 / -409.1 | -212.7 / -209.4 / -183.4 |
+| Fossil Fuel Ban + Subsidy, unexpected enforcement † | -151.9 / -153.7 / -127.5 | -66.6 / -67.4 / -59.3 | -378.4 / -376.5 / -381.6 |
+
+Small sums hide large relative misses. The model overstates green public
+investment by 28% on nominal GDP and 12% on real GDP. Under the ban with poor
+credibility nominal GDP has the wrong sign (+3.7 against -11.7).
+Other large relative misses: Green Power Subsidy +33% (real GDP),
+the ban with false confidence -15% (nominal) and -21% (real), Both
+Regulations + Subsidies -19% (nominal), Power Sector Subsidy with false confidence
++18% (real), and the ban with subsidy and poor credibility +10% (real).
+Each file's own alpha_PP is
+used, so every effect also carries issue #20, in the run and in ours. No
+figure here replaces the published 2.25.
+
+**What each solve is given.** The scenario's 2022Q4 row, its printed levers,
+and two columns that differ from the Baseline: SUBS_PS and SPEND_GVTPS. In
+the files with a power policy the subsidy is partly an outcome of the run, so
+those solves are given part of the answer. The housing subsidy is computed.
+
+**What was added** (`model/policy.py`; neither registry reads it):
+
+| Policy | In the manual | Added |
+|---|---|---|
+| Announced ban | Eqs. (88)-(89); credibility, horizon and discount factor not tabulated | the run's printed CRED, H_PS = 80, delta_PS = 0.9659 and ban date |
+| Ban in force | "can directly depreciate the capital stock" (section 1), no equation | fossil capital to zero when FF_CAP_BAN binds and GVT_CRED = 1 |
+| Housing subsidy | lowers the costs in Eqs. (362)-(363), enters Eq. (281); no formula | rate 0.4 on chosen retrofits, paid by the government to households |
+| Housing regulation | **no equation** | HSELL = 1.2% a quarter of inefficient homes must be retrofitted from 2028Q2, and of efficient non-electric homes electrified from 2032Q2 |
+| Unexpected enforcement | **no equation** | 5% spare capacity (ELEC_BUFFER) |
+
+Every number is printed by the run or in Tables 5 and 6; none is fitted. Each
+form holds within printing in every quarter of the 17 paths. They were found
+by looking at those same files, so that is a description of the run, not a
+test on new data. They were committed (`6ad90ea`) before the
+measurement was committed, and are unchanged since. Without any levers the
+Baseline and the 11 scenarios are already within 1.10% on nominal GDP and
+0.51% on real GDP, so the close GDP levels are mostly the Baseline fit.
+Emissions are where the levers show: without them the gap is up to 38%
+(`fitted_without_policy_levers`).
+
+The LENDM_GVT correction (Eq. (281), SUBS_HH added) is not a lever. It is in
+the adopted registry, and inert for everything published, because SUBS_HH is
+zero in the Baseline and in green public investment.
+
+**Where it misses, and why.**
+
+- **A capacity shortage (†).** When the ban scraps fossil plant in 2032Q1,
+  these five runs reach generating capacity. The run then raises the
+  electricity price (P_ELEC, Eq. (84)), cuts production's electricity use
+  (E_ELECP, Eq. (8)) and moves it to other energy (E_NELEC, Eq. (10)), lowers
+  the output ceiling (GDP_RMAX, Eq. (38)) and raises the producer price (P_P,
+  Eq. (49)). The manual has one sentence on this (footnote 22), and the model
+  has no form for it. Reading those five from the run brings four of the five
+  within 0.3% on both GDP measures. The fifth, the ban alone without forward
+  guidance, stays 1.2% out; there the run breaks its own accounting in 2035Q3
+  and 2036Q1.
+- **Illiquidity, Eq. (136).** Most of the rest. It does not reproduce in any
+  scenario at the manual's one depreciation rate. Read from the run, real GDP is
+  within 0.08% and emissions within 0.14% in the 11 scenarios and the
+  Baseline, and the green public investment effect falls from +263.1 to
+  +217.7 nominal, against +205.1. That accounts for most of the remainder
+  *What separates our investment response from the run's* calls unexplained.
+- **Green bonds.** The gilt stock of GPI + Green Bonds has no equation. Read
+  from the run it moves that effect by about 10.
+- **World demand.** The manual's 1.007 moves levels by up to 3.5%. It moves
+  effects much less.
+
+Figures: `validation/cleanroom_scenarios.json`, written by
+`scripts/measure_policy_scenarios.py` (`--check` with a cached run).
+
 ### Whole model (2026-11-06, round 4)
 
 §3.1 (Eqs. (1)-(20)) and §3.4.1-§3.4.7 (Eqs. (159)-(401)) are implemented from
@@ -432,7 +558,7 @@ residual sector (Eqs. (211), (213), (214), (216)). As printed it fails in the
 dividend row: Eqs. (93), (163), (313) give each holder β_j × its equity share
 of DIVP_NMFI with β's that do not sum to one, and Eq. (221) omits the RoW.
 The oracle's forms (DIVR_NFC residual, DIVR_HH over EQL_NMFI − EQN_RoW,
-DIVR_NMFI net of DIVN_RoW), with Eq. (281) SUBS_GVT = SPEND_GVTPS, close it
+DIVR_NMFI net of DIVN_RoW), with Eq. (281) SUBS_GVT = SPEND_GVTPS + SUBS_HH, close it
 to machine precision in every solved quarter (`forms="empirical"`). See
 VALIDATION.md for the baseline and shock results.
 

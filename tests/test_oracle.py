@@ -707,6 +707,50 @@ def test_oracle_forms_explain_the_departures(rel):
 
 
 @requires_cached_run
+def test_the_taylor_rule_needs_the_inflation_floor():
+    """returns.MANUAL_GAPS["minr_boe"]: Eq. (397) prints no floor. Below it
+    the run still follows the floored rule, and in the Baseline's three
+    quarters the printed rule has no value at all."""
+    floor = PARAMETERS["minr_boe"]
+    eq = next(e for e in build_registry() if e.name == "r_BOE")
+    below = {}
+    for rel in ORACLE_FILES:
+        data = _load(rel)
+        for t in range(SIM_START, len(data)):
+            if data[t - 1]["INF_A"] < floor:
+                below.setdefault(rel, []).append((t, data[t - 1]["INF_A"]))
+                assert _ratio(_manual(eq), "r_BOE", data, t, rel) <= 1.0, (rel, t)
+    assert set(below) == set(ORACLE_FILES)
+    assert [t for t, _ in below[_BASELINE_FILE]] == [146, 147, 148]
+    assert all(x < 0 for _, x in below[_BASELINE_FILE])
+
+
+_HOUSING_SUBSIDY_FILES = {
+    "housing_regulation/Variables_Housing Regulation + Subsidy.csv",
+    "mixed/mutual_trust/Variables_Both Regulations + Subsidies.csv",
+}
+
+
+@requires_cached_run
+@pytest.mark.parametrize("rel", ORACLE_FILES)
+def test_government_net_lending_form_reproduces_the_oracle(rel):
+    """LENDM_GVT, Eq. (281). It is in NOT_EVALUABLE because the manual's
+    SUBS_GVT is not a column that carries the spending, so neither test
+    above reaches it. The form reads only printed columns. Without SUBS_HH it
+    misses in exactly the two files that pay the housing subsidy."""
+    data = _load(rel)
+    form = EMPIRICAL_FORMS["LENDM_GVT"][1]
+    assert _max_ratio(lambda s, l, t, f: form(s, l), "LENDM_GVT", data) <= 1.0
+    without = _max_ratio(
+        lambda s, l, t, f: s["YD_GVT"] - (s["CONS_GVT"] + s["GCF_GVT"]
+                                          + s["SPEND_GVTPS"]), "LENDM_GVT", data)
+    if rel in _HOUSING_SUBSIDY_FILES:
+        assert without > 5.0
+    else:
+        assert without <= 1.0
+
+
+@requires_cached_run
 @pytest.mark.parametrize("rel", ORACLE_FILES)
 def test_added_forms_reproduce_the_oracle(rel):
     """r_KNFF and r_KFF: read by Eq. (99), defined nowhere in the manual,
