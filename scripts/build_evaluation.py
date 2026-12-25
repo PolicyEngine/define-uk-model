@@ -165,10 +165,10 @@ def build() -> dict:
         "validation/baseline_vs_external.csv",
         "tests/test_evaluation.py::test_the_outturn_row_is_the_committed_comparison",
         "The cached run against what happened, not against the authors' "
-        "table. 2024 is the run's second year, so this tests where the "
-        "projection starts, not its path. The manual does not say whether "
-        "its total covers exactly the official territorial total, so part of "
-        "the gap may be coverage. The tolerance is ours, the same as for the "
+        "table. 2024 is early in the run, so this tests where the projection "
+        "starts, not its path. This repository does not document whether the "
+        "model's total covers exactly the official territorial total, so "
+        "part of the gap may be coverage. The tolerance is ours, the same as for the "
         "rows against the manual. Added on 25 December 2026 with its value "
         "known."))
 
