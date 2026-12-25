@@ -652,8 +652,8 @@ run's sign.
 
 At 1.007 the real GDP level gap also grows in seven paths, the Baseline
 included, and the nominal GDP and emissions gaps grow in green public
-investment, all by at most 0.03 points. The largest effect that gets worse
-there is Both Regulations + Subsidies (nominal 1.9 out before, 7.8 now; real
+investment, all by at most 0.03 points. Outside a shortage, the effect that
+worsens most there is Both Regulations + Subsidies (nominal 1.9 out before, 7.8 now; real
 2.0, 8.7).
 
 ### Whole model (2026-11-06, round 4)
