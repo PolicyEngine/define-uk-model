@@ -64,9 +64,9 @@ EXTERNAL = {
         34.5, "millions", "ONS labour force ~34-35m",
     ),
     "emissions_2024": (
-        371.0, "MtCO2e/yr",
-        "DESNZ UK territorial greenhouse gas emissions, 2024 provisional "
-        "(2023 final: 384)",
+        373.0, "MtCO2e/yr",
+        "DESNZ UK territorial greenhouse gas emissions, 2024 final, "
+        "published 5 February 2026 (the provisional figure was 371)",
     ),
     "emissions_2030_ndc": (
         260.0, "MtCO2e/yr",
