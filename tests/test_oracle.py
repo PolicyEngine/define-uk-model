@@ -479,7 +479,8 @@ DIVERGENT: dict[str, str] = {}
 DIVERGENT.update({
     "ILLIQ_PS": "Eq. (136): one constant rate as printed; the run "
                 "depreciates fossil capital at its own moving rate "
-                "delta_KPSFF, and that does not explain all of it",
+                "delta_KPSFF, and that does not explain all of it. The "
+                "opt-in form in model/illiquidity.py does",
 })
 ORACLE_FORMS["COST_PSNFF"] = (
     ALL_FILES,

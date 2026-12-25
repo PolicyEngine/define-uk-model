@@ -86,7 +86,8 @@ def test_other_timings_and_curvatures_do_not_reproduce():
 
 @requires_cached_run
 def test_illiquidity_as_printed_does_not_reproduce_at_this_rate():
-    """Eq. (136) also depreciates fossil capital. It stays as printed."""
+    """Eq. (136) also depreciates fossil capital. It stays as printed by
+    default; model/illiquidity.py has an opt-in form."""
     assert "ILLIQ_PS" not in EMPIRICAL_FORMS
     form = lambda s, l, t, f: (
         s["INTP_PS"] + s["ITAX_PS"] + s["DIVP_PS"] + s["GCF_PS"]

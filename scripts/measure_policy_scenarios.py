@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
-from define_uk.model import policy  # noqa: E402
+from define_uk.model import illiquidity, policy  # noqa: E402
 from define_uk.model.scenario import (  # noqa: E402
     ConvergenceError, SIM_START, load_reference, quarter_label,
     scenario_inputs, solve_path)
@@ -76,15 +76,19 @@ def files(name: str) -> tuple[Path, Path]:
     return root / f"Variables_{label}.csv", root / f"Parameters-sorted_{label}.csv"
 
 
-def solve(name: str, fitted: bool = True, levers: bool = True, hold=()):
+def solve(name: str, fitted: bool = True, levers: bool = True,
+          illiquidity_form: bool = False, hold=()):
     """(solved path, run) for one scenario. ``levers=False`` gives the model
-    only the public power spending and the subsidy. ``hold`` reads the named
+    only the public power spending and the subsidy. ``illiquidity_form``
+    replaces the printed Eq. (136) (model/illiquidity.py). ``hold`` reads the named
     variables from the run: a diagnosis, never a result."""
     variables, parameters = files(name)
     row = _parameter_row(parameters)
     ref = scenario_inputs(load_reference(variables))
     over = {"alpha_PP": float(row["alpha_PPLR"])}
     reg = registry(fitted)
+    if illiquidity_form:
+        illiquidity.apply(reg)
     if levers:
         policy.apply(reg)
         over.update(policy.policy_inputs(
@@ -141,7 +145,10 @@ def measure() -> dict:
         "solves": {}}
     for setting, kw in (("fitted_world_demand", {}),
                         ("printed_world_demand", {"fitted": False}),
-                        ("fitted_without_policy_levers", {"levers": False})):
+                        ("fitted_without_policy_levers", {"levers": False}),
+                        ("illiquidity_form", {"illiquidity_form": True}),
+                        ("illiquidity_form_printed_world_demand",
+                         {"illiquidity_form": True, "fitted": False})):
         base = solve(BASELINE, **kw)
         table = out["solves"][setting] = {}
         for name in paths:
