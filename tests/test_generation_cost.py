@@ -156,22 +156,6 @@ def test_the_run_changes_rule_in_its_first_solved_quarter(files):
 
 
 @requires_cached_run
-def test_an_illiquidity_form_fits_but_is_not_adopted(files):
-    """Eq. (136) with each technology at its own rate on last quarter's
-    capital, and the subsidy added to inflows and also taken from outflows.
-    It fits the same quarters. Recorded only: it was found while looking at
-    the costs, no rivals were set out for it, and the model does not use it."""
-    form = lambda s, l, t, f: (
-        s["INTP_PS"] + s["ITAX_PS"] + s["DIVP_PS"] + s["GCF_PS"] - s["SUBS_PS"]
-        + s["delta_KPSNFF"] * l["K_PSNFF"] + s["delta_KPSFF"] * l["K_PSFF"]
-        + s["IBATR_PS"] + s["EQATR_PS"] + s["IC_PPS"] + s["IC_PSPS"]
-    ) / (s["GO_PS"] + s["INTR_PS"] + s["DIVR_PS"] + s["EQLTR_PS"]
-         + s["IBLTR_PS"] + s["SUBS_PS"])
-    assert _misses(form, "ILLIQ_PS", files) == BROKEN
-    assert "ILLIQ_PS" not in EMPIRICAL_FORMS
-
-
-@requires_cached_run
 def test_the_runs_two_costs_stop_adding_up(files):
     """Eqs. (78) + (79) are Eq. (75) plus depreciation by construction. The
     data follow that; the simulation does not."""

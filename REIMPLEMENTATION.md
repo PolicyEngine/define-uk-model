@@ -249,8 +249,9 @@ One equation at a time
   rules now have opt-in forms, *The other cached scenarios* below);
 - illiquidity, Eq. (136), which at the manual's one depreciation rate does not
   reproduce. A form that does (two rates, last quarter's capital, and the
-  subsidy both added to inflows and taken from outflows) was found while
-  looking at the costs. It is not adopted and not in the model;
+  subsidy both added to inflows and taken from outflows) is available as an
+  opt-in and is not the default (*Illiquidity, Eq. (136), as an opt-in form*
+  below);
 - in the combined-policy and seven other fossil-ban files the run scraps the
   fossil stock to zero in 2032Q1. The model does this only where it is told
   a ban binds (`FF_BAN`).
@@ -530,6 +531,114 @@ solve and have not been changed since. Without them the emissions gap is up to
 
 Figures: `validation/cleanroom_scenarios.json`, written by
 `scripts/measure_policy_scenarios.py` (`--check` with a cached run).
+
+### Illiquidity, Eq. (136), as an opt-in form (2026-12-25)
+
+`model/illiquidity.py` holds a form of Eq. (136) that reproduces the run.
+**The printed equation is still the default.** Nothing above changes, and
+adopting the form is a separate decision. This is an internal check.
+
+**The form.** Three things differ from the manual: fossil capital depreciates
+at its own rate, both stocks are last quarter's, and the power subsidy is
+taken from outflows as well as added to inflows. The first two are what Eqs.
+(127) and (137) already do. On the third, power investment in the run already
+contains the subsidy, so the outflow is investment net of it. The manual's
+text mentions only the inflow side. No number is fitted.
+
+**Why it was left out on 24 December.** It turned up while we worked on the
+generation costs, with no rivals set out for it. It had not failed. That
+reason no longer holds: the rivals and the pass condition were committed
+before this check (`894449f`).
+
+**There is no held-out file.** On 24 December the form and its rivals were
+scored on all 30 cached files, so the plan to keep some unseen came too late.
+What can be said is less:
+
+- Two files are enough to pick it. On the Baseline and Green Power Subsidy it
+  misses no quarter. Each of the nine rivals tried on 24 December misses at
+  least 56 of 72 in both.
+- Every part is needed. With this quarter's capital it misses 3 and 18
+  quarters, with one depreciation rate 59 and 67. These two were added after
+  the main check.
+- On the other 15 paths it misses three quarters, the ones where the run
+  breaks its own accounting. This repeats 24 December and is not new evidence.
+- The whole-model solve was new. The expected values were written down first,
+  from solves that read illiquidity from the run: green public investment
+  +217.7 nominal and +249.4 real. The form gives +217.5 and +249.2.
+
+**Levels.** Largest gap to the run over 2023Q1-2040Q4, printed equation →
+form, at the fitted world-demand factor / at the manual's 1.007. † marks a
+capacity shortage.
+
+| Scenario | Nominal GDP | Real GDP | Emissions |
+|---|---|---|---|
+| Baseline | 0.20% → 0.19% / 3.40% → 3.40% | 0.07% → 0.06% / 1.32% → 1.33% | 0.48% → 0.09% / 1.19% → 0.90% |
+| GPI + Green Bonds | 0.33% → 0.23% / 3.33% → 3.35% | 0.27% → 0.07% / 1.28% → 1.31% | 0.15% → 0.08% / 0.76% → 0.78% |
+| Green Power Subsidy | 0.20% → 0.21% / 3.38% → 3.37% | 0.08% → 0.07% / 1.34% → 1.33% | 0.08% → 0.08% / 0.82% → 0.82% |
+| Housing Regulation + Subsidy | 0.20% → 0.21% / 3.45% → 3.45% | 0.08% → 0.07% / 1.30% → 1.32% | 0.65% → 0.14% / 1.73% → 1.21% |
+| Housing Regulation | 0.22% → 0.21% / 3.39% → 3.39% | 0.08% → 0.07% / 1.32% → 1.33% | 0.50% → 0.11% / 1.31% → 1.07% |
+| Both Regulations + Subsidies | 0.25% → 0.22% / 3.41% → 3.40% | 0.21% → 0.07% / 1.36% → 1.36% | 0.43% → 0.08% / 1.08% → 1.02% |
+| Fossil Fuel Ban + Subsidy | 0.26% → 0.22% / 3.39% → 3.38% | 0.20% → 0.07% / 1.33% → 1.33% | 0.38% → 0.08% / 0.84% → 0.79% |
+| Fossil Fuel Ban + Subsidy, false confidence | 0.24% → 0.19% / 3.41% → 3.40% | 0.20% → 0.07% / 1.34% → 1.34% | 0.38% → 0.08% / 0.84% → 0.79% |
+| Fossil Fuel Ban, false confidence | 0.30% → 0.20% / 3.42% → 3.42% | 0.23% → 0.07% / 1.33% → 1.34% | 0.23% → 0.08% / 0.80% → 0.78% |
+| Power Sector Subsidy, false confidence | 0.18% → 0.20% / 3.42% → 3.39% | 0.08% → 0.07% / 1.35% → 1.33% | 0.55% → 0.08% / 1.08% → 0.86% |
+| Fossil Fuel Ban, mutual trust † | 0.48% → 0.47% / 3.86% → 3.85% | 1.10% → 1.01% / 1.45% → 1.44% | 1.48% → 1.41% / 1.80% → 1.72% |
+| Fossil Fuel Ban + Subsidy, no forward guidance † | 3.33% → 3.32% / 6.80% → 6.78% | 6.55% → 6.55% / 6.01% → 6.01% | 5.42% → 5.24% / 5.89% → 5.71% |
+| Fossil Fuel Ban, no forward guidance † | 26.08% → 26.07% / 28.73% → 28.72% | 26.55% → 26.53% / 25.66% → 25.64% | 18.68% → 18.59% / 19.28% → 19.19% |
+| Fossil Fuel Ban + Subsidy, poor credibility | 0.20% → 0.21% / 3.40% → 3.39% | 0.08% → 0.07% / 1.33% → 1.33% | 0.50% → 0.08% / 0.90% → 0.81% |
+| Fossil Fuel Ban, poor credibility | 0.23% → 0.21% / 3.40% → 3.39% | 0.08% → 0.07% / 1.32% → 1.33% | 0.31% → 0.08% / 0.86% → 0.80% |
+| Fossil Fuel Ban + Subsidy, unexpected enforcement † | 0.19% → 0.19% / 3.51% → 3.49% | 0.23% → 0.21% / 1.36% → 1.35% | 0.53% → 0.28% / 0.94% → 0.88% |
+| Fossil Fuel Ban, unexpected enforcement † | 3.22% → 3.20% / 6.69% → 6.67% | 7.33% → 7.33% / 6.76% → 6.76% | 4.98% → 5.21% / 4.80% → 4.93% |
+
+**Policy effects.** Sum over 2027Q1-2040Q4, printed equation → form, fitted /
+manual's 1.007 / run:
+
+| Scenario minus Baseline | Nominal GDP, £bn | Real GDP, £bn | Emissions, MtCO2e |
+|---|---|---|---|
+| GPI + Green Bonds | +263.1 → +217.5 / +269.1 → +222.9 / +205.1 | +283.0 → +249.2 / +287.3 → +253.1 / +252.2 | -568.0 → -579.0 / -562.9 → -574.3 / -580.1 |
+| Green Power Subsidy | -253.7 → -244.2 / -255.0 → -244.4 / -252.9 | -63.1 → -50.5 / -65.7 → -52.7 / -47.3 | -521.3 → -529.9 / -519.5 → -528.4 / -531.5 |
+| Housing Regulation + Subsidy | +278.1 → +281.2 / +257.9 → +261.0 / +271.1 | -154.5 → -153.3 / -154.3 → -153.2 / -149.9 | -427.1 → -426.6 / -426.4 → -425.8 / -426.1 |
+| Housing Regulation | +194.1 → +195.0 / +182.0 → +182.9 / +186.4 | -108.1 → -107.4 / -107.3 → -106.6 / -104.2 | -216.5 → -216.8 / -216.5 → -216.8 / -216.6 |
+| Both Regulations + Subsidies | -93.3 → -104.2 / -113.9 → -123.6 / -115.8 | -79.0 → -86.1 / -85.0 → -91.7 / -83.0 | -961.8 → -966.4 / -957.3 → -962.0 / -967.8 |
+| Fossil Fuel Ban + Subsidy | -251.4 → -257.9 / -250.8 → -256.8 / -267.4 | -61.8 → -66.1 / -63.0 → -67.1 / -63.1 | -511.9 → -516.4 / -508.1 → -512.6 / -517.7 |
+| Fossil Fuel Ban + Subsidy, false confidence | -261.3 → -271.9 / -261.2 → -271.7 / -279.4 | -70.0 → -77.7 / -71.3 → -79.0 / -74.6 | -511.9 → -516.4 / -508.1 → -512.7 / -517.8 |
+| Fossil Fuel Ban, false confidence | -166.8 → -191.0 / -164.4 → -189.0 / -197.0 | -54.2 → -71.6 / -54.0 → -71.7 / -68.1 | -409.7 → -416.1 / -403.9 → -410.2 / -416.9 |
+| Power Sector Subsidy, false confidence | -53.2 → -46.8 / -57.0 → -50.0 / -54.3 | -50.2 → -45.7 / -50.4 → -45.5 / -42.4 | -281.0 → -282.5 / -280.9 → -282.8 / -283.5 |
+| Fossil Fuel Ban, mutual trust † | -163.7 → -167.2 / -162.5 → -164.6 / -7.5 | -51.8 → -51.5 / -52.3 → -51.4 / -61.8 | -409.8 → -416.0 / -403.9 → -410.1 / -398.5 |
+| Fossil Fuel Ban + Subsidy, no forward guidance † | -114.5 → -105.5 / -120.0 → -110.9 / +1142.4 | -85.2 → -76.3 / -86.6 → -77.6 / -359.8 | -300.0 → -304.2 / -299.3 → -303.6 / -243.7 |
+| Fossil Fuel Ban, no forward guidance † | +30.4 → +36.3 / +24.8 → +31.1 / +8853.2 | -71.2 → -65.1 / -71.3 → -64.9 / -4144.2 | -113.3 → -116.0 / -111.4 → -114.1 / -121.3 |
+| Fossil Fuel Ban + Subsidy, poor credibility | -144.2 → -143.3 / -145.7 → -144.7 / -151.9 | -49.8 → -48.8 / -50.4 → -49.4 / -45.5 | -393.6 → -396.6 / -391.7 → -394.7 / -397.9 |
+| Fossil Fuel Ban, poor credibility | +3.7 → -4.6 / +3.5 → -4.8 / -11.7 | -44.0 → -48.5 / -42.8 → -47.4 / -45.1 | -213.6 → -217.5 / -210.1 → -213.9 / -217.8 |
+| Fossil Fuel Ban + Subsidy, unexpected enforcement † | -151.9 → -142.9 / -153.7 → -144.7 / -127.5 | -66.6 → -58.2 / -67.4 → -58.9 / -59.3 | -378.4 → -381.9 / -376.5 → -380.2 / -381.6 |
+| Fossil Fuel Ban, unexpected enforcement † | -19.6 → -13.8 / -22.7 → -16.1 / +1159.1 | -58.3 → -52.7 / -58.3 → -52.3 / -409.1 | -212.7 → -215.3 / -209.4 → -212.1 / -183.4 |
+
+**Better.** With the fitted factor, the largest gap in the Baseline and the 11
+scenarios without a shortage falls from 0.33% to 0.23% on nominal GDP, 0.27%
+to 0.07% on real GDP and 0.65% to 0.14% on emissions. Across the 11, the
+absolute misses in the effects add up to 98 instead of 184 (nominal), 36
+instead of 92 (real) and 11 instead of 60 MtCO2e. Green public investment is
+overstated by 6% on nominal GDP instead of 28%, and is 1% below the run on
+real GDP instead of 12% above. The ban with poor credibility now has the
+run's sign.
+
+**Worse.** With the fitted factor:
+
+- The nominal effect moves away from the run in five of the 11: Green Power
+  Subsidy (0.8 out before, 8.7 now), Power Sector Subsidy (1.1, 7.5), Housing
+  Regulation + Subsidy (7.0, 10.1), Housing Regulation (7.7, 8.6) and the ban
+  with subsidy and poor credibility (7.7, 8.6). The real effect moves away in
+  two: the ban with subsidy (1.3, 3.0) and the ban with poor credibility (1.1,
+  3.4). Emissions move away in one, Housing Regulation (0.1, 0.3).
+- The nominal GDP level gap grows in five scenarios, by at most 0.03 points.
+- The shortage scenarios barely move on GDP, and some of their effects get
+  worse. Emissions under the ban with unexpected enforcement go from 4.98% to
+  5.21% out.
+
+At 1.007 the real GDP level gap also grows in seven paths, the Baseline
+included, and the nominal GDP and emissions gaps grow in green public
+investment, all by at most 0.03 points. The largest effect that gets worse
+there is Both Regulations + Subsidies (nominal 1.9 out before, 7.8 now; real
+2.0, 8.7).
 
 ### Whole model (2026-11-06, round 4)
 
