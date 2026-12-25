@@ -558,9 +558,10 @@ contains the subsidy, so the outflow is investment net of it. The manual's
 text mentions only the inflow side. No number is fitted.
 
 **Why it was left out on 24 December.** It turned up while we worked on the
-generation costs, with no rivals set out for it. It had not failed. That
-reason no longer holds: the rivals and the pass condition were committed
-before this check (`894449f`).
+generation costs, with no rivals set out for it beforehand. It had not
+failed. That reason still holds in substance: the rivals and the pass condition
+are now written down (`894449f`), but only after all of them had been scored.
+This is why the form is an opt-in.
 
 **There is no held-out file.** On 24 December the form and its rivals were
 scored on all 30 cached files, so the plan to keep some unseen came too late.
@@ -574,9 +575,11 @@ What can be said is less:
   the main check.
 - On the other 15 paths it misses three quarters, the ones where the run
   breaks its own accounting. This repeats 24 December and is not new evidence.
-- The whole-model solve was new. The expected values were written down first,
-  from solves that read illiquidity from the run: green public investment
-  +217.7 nominal and +249.4 real. The form gives +217.5 and +249.2.
+- The whole-model solve had not been run before, but it is a consistency
+  check, not a passed prediction. Solves that read illiquidity from the run
+  give green public investment +217.7 nominal and +249.4 real, and a form that
+  matches that column should land close. It gives +217.5 and +249.2, so the
+  solve is stable with the form in it.
 
 **Levels.** Largest gap to the run over 2023Q1-2040Q4, printed equation →
 form, at the fitted world-demand factor / at the manual's 1.007. † marks a
@@ -638,7 +641,8 @@ run's sign.
 - The nominal effect moves away from the run in five of the 11: Green Power
   Subsidy (0.8 out before, 8.7 now), Power Sector Subsidy (1.1, 7.5), Housing
   Regulation + Subsidy (7.0, 10.1), Housing Regulation (7.7, 8.6) and the ban
-  with subsidy and poor credibility (7.7, 8.6). The real effect moves away in
+  with subsidy and poor credibility (7.7, 8.6). In all five the real effect
+  moves closer (Green Power Subsidy 15.8 out before, 3.2 now). It moves away in
   two: the ban with subsidy (1.3, 3.0) and the ban with poor credibility (1.1,
   3.4). Emissions move away in one, Housing Regulation (0.1, 0.3).
 - The nominal GDP level gap grows in five scenarios, by at most 0.03 points.

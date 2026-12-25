@@ -21,7 +21,9 @@ The form was found on 24 December 2026 as a by-product of the work on the
 generation costs. Every candidate in ``RIVALS`` was scored that day on all 30
 cached files. So no cached file is unseen, and nothing in the one-quarter
 check is a held-out pass. It was left out then because no rivals had been set
-out beforehand and it was outside that change, not because it failed.
+out beforehand and it was outside that change, not because it failed. The list
+below was written after all of them had been scored, so it does not cure that;
+hence opt-in.
 
 Written down on 25 December before any further run:
 
