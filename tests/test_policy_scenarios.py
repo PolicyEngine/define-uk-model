@@ -109,8 +109,9 @@ def test_effect_gaps_outside_a_capacity_shortage(table, limits):
 
 
 def test_few_scenarios_are_inside_the_milestone_2_limit():
-    """0.2% on both nominal and real GDP, fitted world demand. Milestone 2 is
-    about the Baseline and stays open."""
+    """0.2% on both nominal and real GDP. The world-demand factor here is
+    fitted to the run; with the manual's 1.007 no path is inside. Milestone 2
+    is about the Baseline and stays open."""
     inside = {n.split("/", 1)[1] for n, r in FITTED.items()
               if r["GDP"]["level_gap"] < 2e-3 and r["GDP_R"]["level_gap"] < 2e-3}
     assert inside == {"Baseline", "Housing Regulation + Subsidy",
@@ -227,11 +228,12 @@ def test_levers_off_is_the_adopted_model():
 
 
 @requires_cached_run
-def test_a_scenario_solve_reads_two_policy_columns_and_no_outcome():
+def test_a_scenario_solve_reads_only_two_columns_that_differ_from_the_baseline():
     """Combined policy. Every column the levered registry determines,
     SUBS_HH included, can be scrambled without moving the solve. Of the rest
     it reads, only the power subsidy and the public power spending differ from
-    the Baseline file."""
+    the Baseline file. In files with a power policy those two are partly an
+    outcome of the run."""
     import random
 
     from define_uk.model.scenario import (

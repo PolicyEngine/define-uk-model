@@ -28,8 +28,8 @@ Every number comes from the run's own parameter files or from Tables 5 and
 GPI + Green Bonds, and what the run does when electricity demand exceeds
 capacity (manual footnote 22 says only that pricing moves to average cost).
 
-Conditions, written before any whole-model solve (2026-12-25)
-------------------------------------------------------------
+Conditions (2026-12-25; committed before the measurement was committed)
+----------------------------------------------------------------------
 1. Each form reproduces the run one quarter at a time, within the printing
    bound, in every simulated quarter of all 17 distinct cached paths.
 2. No estimated number: only printed levers and Tables 5 and 6.
@@ -108,58 +108,68 @@ POLICY_FORMS: dict[str, tuple[str, Callable[[State, State], float]]] = {
     "Fu_PS": (
         "Eq. (89) with the run's CRED, delta_PS and H_PS. This quarter's "
         "term is actual utilisation; later terms drop fossil capacity from "
-        "the ban quarter on. Capital and demand stay at today's values.",
+        "the ban quarter on. Capital and demand stay at today's values. "
+        "(addition not in the manual)",
         _forward_utilisation,
     ),
     "u_FF": (
         "Eq. (85), and 0 once there is no fossil capital (the printed "
-        "equation divides by zero there; the run prints 0).",
+        "equation divides by zero there; the run prints 0). "
+        "(addition not in the manual)",
         lambda s, l: (s["E_ELECFF"] / (_P["CF_FF"] * s["K_PSFFR"])
                       if s["K_PSFFR"] else 0.0),
     ),
     "E_ELECMAX": (
         "Eq. (5) times 1 + ELEC_BUFFER, the spare capacity of the unexpected "
-        "enforcement runs. Not in the manual.",
+        "enforcement runs. "
+        "(addition not in the manual)",
         lambda s, l: (1.0 + s["SPARE"]) * (
             _P["CF_FF"] * s["K_PSFFR"]
             + s["CF_NFF"] * (s["K_PSNFFR"] + s["K_GVTNFFR"])),
     ),
     "CHI_ENR": (
-        "Eq. (362) less the subsidy: (1 - rate) CHI_ENR_B.",
+        "Eq. (362) less the subsidy: (1 - rate) CHI_ENR_B. "
+        "(addition not in the manual)",
         lambda s, l: (1.0 - s["RETROFIT_SUB"]) * _CHI_ENR,
     ),
     "CHI_EER": (
-        "Eq. (363) less the subsidy.",
+        "Eq. (363) less the subsidy. "
+        "(addition not in the manual)",
         lambda s, l: (1.0 - s["RETROFIT_SUB"]) * _CHI_EER,
     ),
     "GCF_HHHIR": (
         "Eq. (328) plus required retrofits: the share HSELL of last quarter's "
-        "inefficient homes, at the unsubsidised cost.",
+        "inefficient homes, at the unsubsidised cost. "
+        "(addition not in the manual)",
         lambda s, l: s["GCF_HHHI"] / s["P_P"] + _must_retrofit_inefficient(s, l),
     ),
     "GCF_HHHIER": (
         "Eq. (329) grossed up by the subsidy, plus required retrofits and "
         "required electrification (HSELL of last quarter's efficient "
-        "non-electric homes).",
+        "non-electric homes). "
+        "(addition not in the manual)",
         lambda s, l: s["beta_GCFHH"] * s["GCF_HHHIR"] / (1.0 - s["RETROFIT_SUB"])
         + _must_retrofit_inefficient(s, l) + _must_electrify(s, l),
     ),
     "GCF_HHHIENR": (
-        "Eq. (332) plus required retrofits.",
+        "Eq. (332) plus required retrofits. "
+        "(addition not in the manual)",
         lambda s, l: s["GCF_HHHIER"] * _P["kappa_hie"] * l["H_I"]
         / (_P["kappa_hie"] * l["H_I"] + l["H_EN"])
         + _must_retrofit_inefficient(s, l),
     ),
     "GCF_HH": (
         "Eq. (323) plus required spending and the subsidy, which is spent on "
-        "retrofits.",
+        "retrofits. "
+        "(addition not in the manual)",
         lambda s, l: s["GCF_HHNB"] + s["GCF_HHHI"] + s["P_P"] * (
             _must_retrofit_inefficient(s, l) + _must_electrify(s, l))
         + s["SUBS_HH"],
     ),
     "LENDM_HH": (
         "Eq. (334) plus the subsidy received, the other side of the "
-        "LENDM_GVT form of Eq. (281).",
+        "LENDM_GVT form of Eq. (281). "
+        "(addition not in the manual)",
         lambda s, l: s["SAV_HH"] - s["GCF_HH"] + s["INSR"] + s["PENSR"]
         + s["PENS_ADJ"] + s["SUBS_HH"],
     ),
@@ -170,7 +180,8 @@ ADDED: dict[str, tuple[str, str, str, Callable[[State, State], float]]] = {
         "§3.4.5 eq. (323)[SUB]", "identity",
         "Housing retrofit subsidy, which the manual names and does not "
         "define: rate / (1 - rate) times the chosen share beta_GCFHH of home "
-        "improvement spending, required electrification included.",
+        "improvement spending, required electrification included. "
+        "(addition not in the manual)",
         lambda s, l: s["RETROFIT_SUB"] / (1.0 - s["RETROFIT_SUB"])
         * s["beta_GCFHH"] * (s["GCF_HHHIR"] + _must_electrify(s, l)) * s["P_P"],
     ),

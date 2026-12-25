@@ -479,7 +479,12 @@ Sum of the policy effect over 2027Q1-2040Q4, ours fitted / ours printed / run:
 
 Small sums hide large relative misses. The model overstates green public
 investment by 28% on nominal GDP and 12% on real GDP. Under the ban with poor
-credibility nominal GDP has the wrong sign (+3.7 against -11.7). Each file's own alpha_PP is
+credibility nominal GDP has the wrong sign (+3.7 against -11.7).
+Other large relative misses: Green Power Subsidy +33% (real GDP),
+the ban with false confidence -15% (nominal) and -21% (real), Both
+Regulations + Subsidies -19% (nominal), Power Sector Subsidy with false confidence
++18% (real), and the ban with subsidy and poor credibility +10% (real).
+Each file's own alpha_PP is
 used, so every effect also carries issue #20, in the run and in ours. No
 figure here replaces the published 2.25.
 
@@ -501,9 +506,16 @@ those solves are given part of the answer. The housing subsidy is computed.
 Every number is printed by the run or in Tables 5 and 6; none is fitted. Each
 form holds within printing in every quarter of the 17 paths. They were found
 by looking at those same files, so that is a description of the run, not a
-test on new data. They were committed (`6ad90ea`) before any whole-model
-solve and have not been changed since. Without them the emissions gap is up to
-38% in the 11 scenarios (`fitted_without_policy_levers`).
+test on new data. They were committed (`6ad90ea`) before the
+measurement was committed, and are unchanged since. Without any levers the
+Baseline and the 11 scenarios are already within 1.10% on nominal GDP and
+0.51% on real GDP, so the close GDP levels are mostly the Baseline fit.
+Emissions are where the levers show: without them the gap is up to 38%
+(`fitted_without_policy_levers`).
+
+The LENDM_GVT correction (Eq. (281), SUBS_HH added) is not a lever. It is in
+the adopted registry, and inert for everything published, because SUBS_HH is
+zero in the Baseline and in green public investment.
 
 **Where it misses, and why.**
 
