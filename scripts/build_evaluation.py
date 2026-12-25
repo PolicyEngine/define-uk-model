@@ -33,6 +33,7 @@ ROLES = {
     "baseline_emissions_near": "held_out",
     "baseline_emissions_mid": "held_out",
     "baseline_emissions_far": "held_out",
+    "emissions_2024_outturn": "held_out",
     "cleanroom_gdp_gap_fitted": "internal_check",
     "cleanroom_gdp_gap_unfitted": "internal_check",
     "cleanroom_emissions_gap": "internal_check",
@@ -46,6 +47,12 @@ MANUAL = ("George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, "
           "April 2026")
 MANUAL_URL = "https://define-model.org/wp-content/uploads/2026/04/define_uk_1.1.pdf"
 OPENED = "2026-12-24"  # the day the PDF was last opened and the quotes read
+
+DESNZ = ("Department for Energy Security and Net Zero, 2024 UK greenhouse gas "
+         "emissions: final figures, 5 February 2026")
+DESNZ_URL = ("https://assets.publishing.service.gov.uk/media/"
+             "698226cd8c1e89ed1e91bbf1/2024-final-greenhouse-gas-emissions-"
+             "statistics-statistical-summary.pdf")
 
 ALPHA_PP = (
     "Published policy-minus-baseline deltas from this run carry the alpha_PP "
@@ -146,6 +153,24 @@ def build() -> dict:
             "that annualises quarterly values. For scale, the run has "
             f"{actual['model']} in 2024 against {actual['external']} "
             f"published by DESNZ. {ALPHA_PP}"))
+
+    checks.append(_check(
+        "emissions_2024_outturn", float(actual["model"]), "MtCO2e a year",
+        {"kind": "point", "value": float(actual["external"]), "low": None,
+         "high": None, "source": DESNZ, "locator": "Statistical summary, p. 1",
+         "url": DESNZ_URL,
+         "quote": "UK territorial greenhouse gas emissions were 373 million "
+                  "tonnes CO2 equivalent",
+         "opened": "2026-12-25", "approx": False},
+        "validation/baseline_vs_external.csv",
+        "tests/test_evaluation.py::test_the_outturn_row_is_the_committed_comparison",
+        "The cached run against what happened, not against the authors' "
+        "table. 2024 is the run's second year, so this tests where the "
+        "projection starts, not its path. The manual does not say whether "
+        "its total covers exactly the official territorial total, so part of "
+        "the gap may be coverage. The tolerance is ours, the same as for the "
+        "rows against the manual. Added on 25 December 2026 with its value "
+        "known."))
 
     against = _no_benchmark("Cached run of the upstream model at commit "
                             + clean["upstream_commit"][:7])
